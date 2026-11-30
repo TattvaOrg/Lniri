@@ -3,45 +3,147 @@
 //
 // Shader credit: kwin-effects-glass by 4v3ngR
 // https://github.com/4v3ngR/kwin-effects-glass
+//
+// ⚠ DO NOT apply liquid-glass to match app-id=".*" (all windows).
+//   Browsers, file managers, and other opaque apps will become invisible.
+//   Only apply glass to apps that have transparent backgrounds (terminals, etc).
 
 // ============================================================================
-// WINDOW RULES
+// GLOBAL CORNER RADIUS (Apply to all windows for consistent rounded look)
 // ============================================================================
-
-// KWin Glass Look — Pure transparent glass (no blur), exactly as in the kwin-effects-glass README.
-// Terminal must have background alpha 0.0 (fully transparent).
-// Requires a wallpaper daemon running (hyprpaper / swaybg / swww).
 window-rule {
-    match app-id=".*"
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// ============================================================================
+// OPAQUE APPS — Explicitly exclude from glass (browsers, Electron apps, etc.)
+// Without this, they may turn invisible or glitch.
+// ============================================================================
+window-rule {
+    match app-id="brave-browser"
+    match app-id="chromium"
+    match app-id="firefox"
+    match app-id="google-chrome"
+    match app-id="org.mozilla.firefox"
+    match app-id="com.brave.Browser"
+    // Disable any glass effect for these apps
+    draw-border-with-background true
+}
+
+// ============================================================================
+// TERMINAL WINDOW RULES — Glass effect for terminals only
+// ============================================================================
+
+// Kitty Terminal
+window-rule {
+    match app-id="kitty"
+    draw-border-with-background false
     background-effect {
-        blur false           // No blur — the glass is fully see-through
-        xray true            // Sample the raw wallpaper directly (no composite blur)
+        blur false           // No blur — pure see-through glass (like kwin-effects-glass rose image)
+        xray true            // Sample raw wallpaper directly
         liquid-glass {
-            // Engine: authentic kwin-effects-glass Snell's Law refraction port
             mode "kwin-glass"
 
-            // Refraction & Bevel Optics (tuned to match kwin-effects-glass rose image)
-            refraction-strength 4.0          // Optical refraction strength (IOR = 1.0 + strength)
-            power-factor 3.0                 // Curvature steepness (RefractionNormalPow)
-            refraction-bevel-intensity 10.0  // Caustic bevel depth & lens magnitude
-            refraction-offset-strength 8.0   // Corner optical shift factor
-            edge-thickness 0.18              // Meniscus / bevel border width
-            fringing 0.45                    // Cauchy chromatic dispersion (RGB fringing)
+            // Refraction & Bevel Optics
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
 
             // Outline & Lighting
-            glow-weight 0.20                 // Dual-highlight / shadow rim profile intensity
-            edge-lighting 0.6                // Natural wallpaper edge illumination
+            glow-weight 0.20
+            edge-lighting 0.6
 
             // Perceptual Color Pipeline (Oklab)
-            oklab-saturation 1.0             // 1.0 = enable Oklab color-space saturation
-            saturation 1.0                   // Keep saturation neutral for pure glass look
-            brightness 1.0                   // Brightness adjustment
-            contrast 1.0                     // Contrast adjustment
+            oklab-saturation 1.0
+            saturation 1.0
+            brightness 1.0
+            contrast 1.0
         }
     }
 }
 
-// Layer Shell Rules (bars, docks, launchers, e.g. mistbar, waybar, fuzzel)
+// Alacritty Terminal
+window-rule {
+    match app-id="Alacritty"
+    draw-border-with-background false
+    background-effect {
+        blur false
+        xray true
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
+            glow-weight 0.20
+            edge-lighting 0.6
+            oklab-saturation 1.0
+            saturation 1.0
+            brightness 1.0
+            contrast 1.0
+        }
+    }
+}
+
+// Ghostty Terminal
+window-rule {
+    match app-id="com.mitchellh.ghostty"
+    draw-border-with-background false
+    background-effect {
+        blur false
+        xray true
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
+            glow-weight 0.20
+            edge-lighting 0.6
+            oklab-saturation 1.0
+            saturation 1.0
+            brightness 1.0
+            contrast 1.0
+        }
+    }
+}
+
+// Foot Terminal
+window-rule {
+    match app-id="foot"
+    draw-border-with-background false
+    background-effect {
+        blur false
+        xray true
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
+            glow-weight 0.20
+            edge-lighting 0.6
+            oklab-saturation 1.0
+            saturation 1.0
+            brightness 1.0
+            contrast 1.0
+        }
+    }
+}
+
+// ============================================================================
+// LAYER SHELL RULES (bars, docks, launchers — e.g. mistbar, waybar, fuzzel)
+// ============================================================================
 layer-rule {
     match namespace="^mistbar.*"
     match namespace="^waybar.*"
@@ -67,11 +169,13 @@ layer-rule {
 }
 
 // ============================================================================
-// ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
+// ALTERNATIVE CURATED PRESETS
+// Copy any liquid-glass { ... } block into one of the window-rule sections above.
 // ============================================================================
 
-// Preset A: KWin Glass Rose Look (kwin-effects-glass README image — pure transparent glass)
-// Set terminal background alpha to 0.0 for this look.
+// Preset A: KWin Glass Rose Look — pure see-through glass, no blur
+// (matches the kwin-effects-glass README Konsole image)
+// Terminal must have background alpha 0.0.
 // background-effect {
 //     blur false
 //     xray true
@@ -92,23 +196,28 @@ layer-rule {
 //     }
 // }
 
-// Preset B: Frosted KWin Glass (Minimal reflection, clean crystal bevel)
-// liquid-glass {
-//     mode "kwin-glass"
-//     refraction-strength 2.5
-//     power-factor 2.5
-//     refraction-bevel-intensity 8.0
-//     refraction-offset-strength 6.0
-//     edge-thickness 0.15
-//     fringing 0.25
-//     glow-weight 0.0
-//     edge-lighting 0.0
-//     oklab-saturation 1.0
-//     saturation 1.05
-//     brightness 1.02
+// Preset B: Frosted KWin Glass — blur underneath, clean crystal bevel
+// background-effect {
+//     blur true
+//     xray true
+//     liquid-glass {
+//         mode "kwin-glass"
+//         refraction-strength 4.0
+//         power-factor 3.0
+//         refraction-bevel-intensity 10.0
+//         refraction-offset-strength 8.0
+//         edge-thickness 0.18
+//         fringing 0.45
+//         glow-weight 0.20
+//         edge-lighting 0.6
+//         oklab-saturation 1.0
+//         saturation 1.15
+//         brightness 1.0
+//         contrast 1.0
+//     }
 // }
 
-// Preset C: Cyberpunk Neon Rim (Pronounced glowing glass bevel)
+// Preset C: Cyberpunk Neon Rim — vivid glowing glass bevel
 // liquid-glass {
 //     mode "kwin-glass"
 //     refraction-strength 5.0
@@ -138,5 +247,3 @@ layer-rule {
 //     lens-distortion 0.15
 //     fringing 0.45
 // }
-
-
