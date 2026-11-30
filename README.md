@@ -164,6 +164,7 @@ window-rule {
 }
 
 // Liquid glass rule for your terminal (Alacritty / Kitty)
+// Default engine: "liquid" — fluid water-drop optics.
 window-rule {
     match app-id="Alacritty"
     draw-border-with-background false
@@ -184,6 +185,37 @@ window-rule {
             physical-refraction 0.0
             lens-distortion 0.2
             fringing 0.4
+        }
+    }
+}
+
+// KWin Glass rule for your terminal (alternative to liquid)
+// Uses the kwin-effects-glass shaders (resources/shaders/kwin-glass.frag).
+// Switch mode to "kwin-glass" for Snell's Law refraction + caustic bevels.
+window-rule {
+    match app-id="^(Alacritty|kitty|com.mitchellh.ghostty|foot)$"
+    draw-border-with-background false
+    geometry-corner-radius 12
+    clip-to-geometry true
+
+    background-effect {
+        blur false
+        xray true
+
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
+            glow-weight 0.20
+            edge-lighting 0.60
+            oklab-saturation 1.0
+            saturation 1.15
+            brightness 1.0
+            contrast 1.0
         }
     }
 }
