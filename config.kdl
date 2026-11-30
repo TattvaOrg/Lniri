@@ -1,21 +1,26 @@
-// Lniri Configuration Example with Liquid & KWin Glass effects
+// Lniri Configuration Example — KWin Glass Shader (kwin-effects-glass port)
 // Copy or symlink to ~/.config/lniri/config.kdl (or ~/.config/niri/config.kdl)
+//
+// Shader credit: kwin-effects-glass by 4v3ngR
+// https://github.com/4v3ngR/kwin-effects-glass
 
 // ============================================================================
 // WINDOW RULES
 // ============================================================================
 
-// Window Rule with KWin Glass Effect (Default: Authentic KWin Glass)
+// KWin Glass Look — Pure transparent glass (no blur), exactly as in the kwin-effects-glass README.
+// Terminal must have background alpha 0.0 (fully transparent).
+// Requires a wallpaper daemon running (hyprpaper / swaybg / swww).
 window-rule {
     match app-id=".*"
     background-effect {
-        blur true
-        xray true
+        blur false           // No blur — the glass is fully see-through
+        xray true            // Sample the raw wallpaper directly (no composite blur)
         liquid-glass {
-            // Engine mode: "kwin-glass" (authentic kwin-effects-glass) or "liquid" (water-drop fluid)
+            // Engine: authentic kwin-effects-glass Snell's Law refraction port
             mode "kwin-glass"
 
-            // Refraction & Bevel Optics
+            // Refraction & Bevel Optics (tuned to match kwin-effects-glass rose image)
             refraction-strength 4.0          // Optical refraction strength (IOR = 1.0 + strength)
             power-factor 3.0                 // Curvature steepness (RefractionNormalPow)
             refraction-bevel-intensity 10.0  // Caustic bevel depth & lens magnitude
@@ -27,9 +32,9 @@ window-rule {
             glow-weight 0.20                 // Dual-highlight / shadow rim profile intensity
             edge-lighting 0.6                // Natural wallpaper edge illumination
 
-            // Perceptual Color Pipeline
+            // Perceptual Color Pipeline (Oklab)
             oklab-saturation 1.0             // 1.0 = enable Oklab color-space saturation
-            saturation 1.15                  // Perceptual color saturation
+            saturation 1.0                   // Keep saturation neutral for pure glass look
             brightness 1.0                   // Brightness adjustment
             contrast 1.0                     // Contrast adjustment
         }
@@ -65,20 +70,26 @@ layer-rule {
 // ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
 // ============================================================================
 
-// Preset A: Original Fluid Water-Drop (Liquid Glass Engine)
-// liquid-glass {
-//     mode "liquid"
-//     liquidity 0.8
-//     refraction-strength 4.0
-//     power-factor 3.5
-//     refraction-power 1.5
-//     glow-weight 0.0
-//     edge-lighting 0.0
-//     saturation 1.15
-//     vibrancy 0.35
-//     physical-refraction 1.0
-//     lens-distortion 0.15
-//     fringing 0.45
+// Preset A: KWin Glass Rose Look (kwin-effects-glass README image — pure transparent glass)
+// Set terminal background alpha to 0.0 for this look.
+// background-effect {
+//     blur false
+//     xray true
+//     liquid-glass {
+//         mode "kwin-glass"
+//         refraction-strength 4.0
+//         power-factor 3.0
+//         refraction-bevel-intensity 10.0
+//         refraction-offset-strength 8.0
+//         edge-thickness 0.18
+//         fringing 0.45
+//         glow-weight 0.20
+//         edge-lighting 0.6
+//         oklab-saturation 1.0
+//         saturation 1.0
+//         brightness 1.0
+//         contrast 1.0
+//     }
 // }
 
 // Preset B: Frosted KWin Glass (Minimal reflection, clean crystal bevel)
@@ -110,6 +121,22 @@ layer-rule {
 //     edge-lighting 1.2
 //     oklab-saturation 1.0
 //     saturation 1.25
+// }
+
+// Preset D: Original Fluid Water-Drop (Liquid Glass Engine)
+// liquid-glass {
+//     mode "liquid"
+//     liquidity 0.8
+//     refraction-strength 4.0
+//     power-factor 3.5
+//     refraction-power 1.5
+//     glow-weight 0.0
+//     edge-lighting 0.0
+//     saturation 1.15
+//     vibrancy 0.35
+//     physical-refraction 1.0
+//     lens-distortion 0.15
+//     fringing 0.45
 // }
 
 
