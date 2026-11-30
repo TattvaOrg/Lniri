@@ -50,7 +50,7 @@ subgraph group_effects["Effect rendering"]
   node_liquid_glass["Liquid-glass optics<br/>effect parameter interface<br/>[liquid_glass.rs]"]
   node_shader_bindings["Shader bindings<br/>Rust GLSL boundary<br/>[mod.rs]"]
   node_clipped_shader["Clipped surface shader<br/>GLSL fragment shader"]
-  node_kwin_shader["KWin glass reference<br/>reference GLSL shader<br/>[kwin-glass.frag]"]
+  node_kwin_shader["KWin glass shader<br/>kwin-effects-glass port (active)<br/>[kwin-glass.frag]"]
 end
 
 subgraph group_config["Configuration &amp; Nix"]
@@ -82,7 +82,7 @@ node_nix_flake -->|"exposes"| node_nixos_module
 node_nix_flake -->|"exposes"| node_home_manager_module
 node_nixos_module -->|"deploys session"| node_session_launcher
 node_home_manager_module -->|"deploys session"| node_session_launcher
-node_kwin_shader -.->|"documents alternate model"| node_liquid_glass
+node_kwin_shader -->|"active shader (glass branch)"| node_shader_bindings
 
 click node_installer "https://github.com/tattvaorg/lniri/blob/main/install.sh"
 click node_uninstaller "https://github.com/tattvaorg/lniri/blob/main/uninstall.sh"
@@ -164,6 +164,7 @@ window-rule {
 }
 
 // Liquid glass rule for your terminal (Alacritty / Kitty)
+// Default engine: "liquid" — fluid water-drop optics.
 window-rule {
     match app-id="Alacritty"
     draw-border-with-background false
@@ -184,6 +185,37 @@ window-rule {
             physical-refraction 0.0
             lens-distortion 0.2
             fringing 0.4
+        }
+    }
+}
+
+// KWin Glass rule for your terminal (alternative to liquid)
+// Uses the kwin-effects-glass shaders (resources/shaders/kwin-glass.frag).
+// Switch mode to "kwin-glass" for Snell's Law refraction + caustic bevels.
+window-rule {
+    match app-id="^(Alacritty|kitty|com.mitchellh.ghostty|foot)$"
+    draw-border-with-background false
+    geometry-corner-radius 12
+    clip-to-geometry true
+
+    background-effect {
+        blur false
+        xray true
+
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 4.0
+            power-factor 3.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.18
+            fringing 0.45
+            glow-weight 0.20
+            edge-lighting 0.60
+            oklab-saturation 1.0
+            saturation 1.15
+            brightness 1.0
+            contrast 1.0
         }
     }
 }
@@ -255,4 +287,25 @@ To cleanly remove Lniri and its Wayland session files while leaving standard Nir
 
 ## Credits & License
 
-- Liquid glass kwin shader effects take from [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass) and project infra is based on [Niri-glass](https://github.com/zaroutt/Niri-glass) rust base and glsl shaders are heavily modified.
+### Shader Credit — kwin-effects-glass
+
+The glass fragment shader (`clipped_surface.frag` / `resources/shaders/kwin-glass.frag`) is a faithful GLSL port of **[kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass)** by **[4v3ngR](https://github.com/4v3ngR)**, originally a KWin desktop effect for KDE Plasma.
+
+The ported shader preserves the core optical algorithms:
+- **Snell's Law refraction** through curved dielectric boundaries
+- **Caustic bevel normal estimation** via rounded-rectangle SDF gradient
+- **Corner optical displacement** & surface normal weighting
+- **Cauchy RGB chromatic dispersion** (fringing)
+- **Dual-highlight and shadow rim outline** profiles
+- **Oklab perceptually-uniform color saturation**
+
+> The image in this README showing the Konsole terminal over a rose wallpaper is from the original [kwin-effects-glass README](https://github.com/4v3ngR/kwin-effects-glass) — it represents the target visual quality of the shader.
+
+### Project Infrastructure
+
+- Project infra is based on [Niri-glass](https://github.com/zaroutt/Niri-glass). Rust integration code and GLSL shaders have been heavily modified and extended for Lniri.
+- Built on top of [Niri](https://github.com/niri-wm/niri), the scrollable-tiling Wayland compositor.
+
+### License
+
+MIT — see [LICENSE](LICENSE).
