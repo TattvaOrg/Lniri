@@ -1240,6 +1240,14 @@ impl MergeWith<LiquidGlassPart> for LiquidGlass {
     }
 }
 
+/// Overview layout style for `overview { window-overview "..." }`.
+#[derive(knuffel::DecodeScalar, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum WindowOverviewStyle {
+    #[default]
+    Default,
+    Messy,
+}
+
 #[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
 pub struct BackgroundEffectRule {
     #[knuffel(child, unwrap(argument))]
