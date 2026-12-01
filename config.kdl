@@ -112,4 +112,11 @@ layer-rule {
 //     saturation 1.25
 // }
 
+// Overview Style: macOS Mission Control / Expose-style messy window spread
+// (defaults to "default" when omitted, leaving standard niri overview unchanged)
+// overview {
+//     window-overview "messy"
+// }
+
+
 
