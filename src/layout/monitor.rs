@@ -5,7 +5,7 @@ use std::iter::zip;
 use std::rc::Rc;
 use std::time::Duration;
 
-use niri_config::{CornerRadius, LayoutPart, WindowOverviewStyle};
+use niri_config::{CornerRadius, LayoutPart};
 use smithay::backend::renderer::element::utils::{
     CropRenderElement, Relocate, RelocateRenderElement, RescaleRenderElement,
 };
@@ -84,6 +84,8 @@ pub struct Monitor<W: LayoutElement> {
     pub(super) overview_open: bool,
     /// Progress of the overview zoom animation, 1 is fully in overview.
     overview_progress: Option<OverviewProgress>,
+    /// Whether the current (or animating-out) overview uses messy mode.
+    pub(super) messy_overview_active: bool,
     /// Window currently hovered in messy overview mode.
     pub(super) messy_hovered_window: Option<W::Id>,
     /// Clock for driving animations.
@@ -348,6 +350,7 @@ impl<W: LayoutElement> Monitor<W> {
             insert_hint_render_loc: None,
             overview_open: false,
             overview_progress: None,
+            messy_overview_active: false,
             messy_hovered_window: None,
             workspace_switch: None,
             clock,
@@ -1724,8 +1727,7 @@ impl<W: LayoutElement> Monitor<W> {
     }
 
     pub fn is_messy_overview_active(&self) -> bool {
-        self.overview_progress.is_some()
-            && self.options.overview.window_overview == WindowOverviewStyle::Messy
+        self.overview_progress.is_some() && self.messy_overview_active
     }
 
     fn messy_overview_placements(&self) -> Vec<(&Tile<W>, Point<f64, Logical>, MessyWindowPlacement)> {
