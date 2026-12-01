@@ -584,6 +584,7 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   echo -e "==> Applying Lniri liquid-glass extension files..."
   mkdir -p "$NIRI_SRC_DIR/src/render_helpers/shaders"
   mkdir -p "$NIRI_SRC_DIR/niri-config/src"
+  mkdir -p "$NIRI_SRC_DIR/niri-ipc/src"
   mkdir -p "$NIRI_SRC_DIR/src/layer"
   mkdir -p "$NIRI_SRC_DIR/src/layout"
   mkdir -p "$NIRI_SRC_DIR/src/input"
@@ -596,7 +597,9 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/clipped_surface.frag" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/mod.rs" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/appearance.rs" "$NIRI_SRC_DIR/niri-config/src/"
+  cp -f "$OVERLAY_SRC_DIR/niri-config/src/binds.rs" "$NIRI_SRC_DIR/niri-config/src/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/misc.rs" "$NIRI_SRC_DIR/niri-config/src/"
+  cp -f "$OVERLAY_SRC_DIR/niri-ipc/src/lib.rs" "$NIRI_SRC_DIR/niri-ipc/src/"
   if [ -f "$OVERLAY_SRC_DIR/src/layer/mapped.rs" ]; then
     cp -f "$OVERLAY_SRC_DIR/src/layer/mapped.rs" "$NIRI_SRC_DIR/src/layer/"
   fi

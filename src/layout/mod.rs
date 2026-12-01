@@ -365,6 +365,8 @@ pub struct Layout<W: LayoutElement> {
     overview_open: bool,
     /// The overview zoom progress.
     overview_progress: Option<OverviewProgress>,
+    /// Whether the current (or animating-out) overview uses messy mode.
+    messy_overview_active: bool,
     /// Configurable properties of the layout.
     options: Rc<Options>,
 }
@@ -704,6 +706,7 @@ impl<W: LayoutElement> Layout<W> {
             update_render_elements_time: Duration::ZERO,
             overview_open: false,
             overview_progress: None,
+            messy_overview_active: false,
             options: Rc::new(options),
         }
     }
@@ -729,6 +732,7 @@ impl<W: LayoutElement> Layout<W> {
             update_render_elements_time: Duration::ZERO,
             overview_open: false,
             overview_progress: None,
+            messy_overview_active: false,
             options: opts,
         }
     }
@@ -4590,6 +4594,7 @@ impl<W: LayoutElement> Layout<W> {
 
         for mon in monitors {
             mon.overview_open = self.overview_open;
+            mon.messy_overview_active = self.messy_overview_active;
             if !self.overview_open {
                 mon.messy_hovered_window = None;
             }
@@ -4597,8 +4602,11 @@ impl<W: LayoutElement> Layout<W> {
         }
     }
 
-    pub fn toggle_overview(&mut self) {
+    fn toggle_overview_with_mode(&mut self, messy: bool) {
         self.overview_open = !self.overview_open;
+        if self.overview_open {
+            self.messy_overview_active = messy;
+        }
 
         let from = self.overview_progress.take().map_or(0., |p| p.value());
         let to = if self.overview_open { 1. } else { 0. };
@@ -4612,6 +4620,14 @@ impl<W: LayoutElement> Layout<W> {
         )));
 
         self.set_monitors_overview_state();
+    }
+
+    pub fn toggle_overview(&mut self) {
+        self.toggle_overview_with_mode(self.is_messy_overview_enabled());
+    }
+
+    pub fn toggle_messy_overview(&mut self) {
+        self.toggle_overview_with_mode(true);
     }
 
     pub fn open_overview(&mut self) -> bool {
@@ -5013,7 +5029,7 @@ impl<W: LayoutElement> Layout<W> {
     }
 
     pub fn is_messy_overview_active(&self) -> bool {
-        self.overview_progress.is_some() && self.is_messy_overview_enabled()
+        self.overview_progress.is_some() && self.messy_overview_active
     }
 
     /// Update the hovered window in messy overview mode; returns `true` if it changed.

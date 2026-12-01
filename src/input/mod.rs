@@ -2249,6 +2249,10 @@ impl State {
                 self.niri.layout.toggle_overview();
                 self.niri.queue_redraw_all();
             }
+            Action::ToggleMessyOverview => {
+                self.niri.layout.toggle_messy_overview();
+                self.niri.queue_redraw_all();
+            }
             Action::OpenOverview => {
                 if self.niri.layout.open_overview() {
                     self.niri.queue_redraw_all();
@@ -2805,7 +2809,7 @@ impl State {
             let is_overview_open = self.niri.layout.is_overview_open();
 
             if is_overview_open
-                && !self.niri.layout.is_messy_overview_enabled()
+                && !self.niri.layout.is_messy_overview_active()
                 && !pointer.is_grabbed()
                 && button == Some(MouseButton::Right)
             {
@@ -2992,7 +2996,7 @@ impl State {
 
                 // FIXME: granular.
                 self.niri.queue_redraw_all();
-            } else if is_overview_open && self.niri.layout.is_messy_overview_enabled() {
+            } else if is_overview_open && self.niri.layout.is_messy_overview_active() {
                 if button == Some(MouseButton::Left) {
                     if let Some(output) = self.niri.output_under_cursor() {
                         self.niri.layout.focus_output(&output);
@@ -3653,7 +3657,7 @@ impl State {
 
                         // FIXME: granular.
                         self.niri.queue_redraw_all();
-                    } else if is_overview_open && self.niri.layout.is_messy_overview_enabled() {
+                    } else if is_overview_open && self.niri.layout.is_messy_overview_active() {
                         if let Some(output) = under.output {
                             self.niri.layout.focus_output(&output);
                         }
