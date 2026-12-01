@@ -1,3 +1,4 @@
+
 # Lniri - Liquid Glass Engine for Niri
 
 - A liquid-glass optical refraction and background effect engine for the [Niri](https://github.com/niri-wm/niri) scrollable-tiling Wayland compositor.
@@ -5,6 +6,8 @@
 https://github.com/user-attachments/assets/b98440ec-ffa4-47c4-9473-23d51ceb8d4d
 
 https://github.com/user-attachments/assets/4df0c81e-beb1-4ede-903e-5af182120164
+
+<img width="1366" height="768" alt="mess-view" src="https://github.com/user-attachments/assets/4cad244a-7f5d-4b3f-a358-50fb0863317a" />
 
 ## Quick Start: One-Liner Install & Update
 
