@@ -11,6 +11,7 @@ RESET="\033[0m"
 CHECK_ONLY=false
 AUTO_BUILD_LDI=false
 INSTALL_PREBUILT=true
+INSTALL_LOCAL=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -23,13 +24,18 @@ for arg in "$@"; do
     --source|--build-from-source)
       INSTALL_PREBUILT=false
       ;;
+    --local|--install-from-local)
+      INSTALL_LOCAL=true
+      INSTALL_PREBUILT=false
+      ;;
     --help|-h)
       echo "Lniri (Liquid Glass Niri) Installer & Updater"
       echo ""
       echo "Usage: $0 [OPTIONS]"
       echo ""
       echo "Options:"
-      echo "  --source, --build-from-source       Compile Lniri from source instead of downloading pre-built binary"
+      echo "  --local, --install-from-local       Install from local source directory (this repo)"
+      echo "  --source, --build-from-source       Compile Lniri from source (downloads upstream Niri)"
       echo "  --check, --doctor                   Check system libraries and dependency compatibility without installing"
       echo "  --build-libdisplay-info, --fix-libs Automatically build and install libdisplay-info 0.3.0 from upstream source"
       echo "  --help, -h                          Show this help message"
@@ -382,11 +388,22 @@ ARCH="$(uname -m)"
 LNIRI_REPO="${LNIRI_REPO:-TattvaOrg/Lniri}"
 INSTALL_PREBUILT=true
 for arg in "$@"; do
-  if [ "$arg" = "--source" ] || [ "$arg" = "--build-from-source" ]; then
+  if [ "$arg" = "--source" ] || [ "$arg" = "--build-from-source" ] || [ "$arg" = "--local" ] || [ "$arg" = "--install-from-local" ]; then
     INSTALL_PREBUILT=false
   fi
 done
 if [ "${LNIRI_BUILD:-}" = "source" ]; then
+  INSTALL_PREBUILT=false
+fi
+
+# Handle local install mode - use local source directly
+if [ "$INSTALL_LOCAL" = "true" ]; then
+  echo -e "==> Installing from local source: ${GREEN}$SCRIPT_DIR${RESET}"
+  # Ensure we have the overlay files
+  if [ ! -f "$SCRIPT_DIR/src/render_helpers/liquid_glass.rs" ]; then
+    echo -e "${RED}Error: Local source files not found in $SCRIPT_DIR${RESET}"
+    exit 1
+  fi
   INSTALL_PREBUILT=false
 fi
 
@@ -585,6 +602,7 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   mkdir -p "$NIRI_SRC_DIR/src/render_helpers/shaders"
   mkdir -p "$NIRI_SRC_DIR/niri-config/src"
   mkdir -p "$NIRI_SRC_DIR/src/layer"
+  mkdir -p "$NIRI_SRC_DIR/src/overview"
 
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/liquid_glass.rs" "$NIRI_SRC_DIR/src/render_helpers/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/background_effect.rs" "$NIRI_SRC_DIR/src/render_helpers/"
@@ -594,8 +612,15 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/clipped_surface.frag" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/mod.rs" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/appearance.rs" "$NIRI_SRC_DIR/niri-config/src/"
+  cp -f "$OVERLAY_SRC_DIR/niri-config/src/misc.rs" "$NIRI_SRC_DIR/niri-config/src/"
   if [ -f "$OVERLAY_SRC_DIR/src/layer/mapped.rs" ]; then
     cp -f "$OVERLAY_SRC_DIR/src/layer/mapped.rs" "$NIRI_SRC_DIR/src/layer/"
+  fi
+  if [ -f "$OVERLAY_SRC_DIR/src/overview/mod.rs" ]; then
+    cp -f "$OVERLAY_SRC_DIR/src/overview/mod.rs" "$NIRI_SRC_DIR/src/overview/"
+  fi
+  if [ -f "$OVERLAY_SRC_DIR/src/overview/grid.rs" ]; then
+    cp -f "$OVERLAY_SRC_DIR/src/overview/grid.rs" "$NIRI_SRC_DIR/src/overview/"
   fi
 
   # 6. Build Lniri incrementally using persistent target/ cache

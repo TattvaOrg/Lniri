@@ -46,7 +46,7 @@
             + ''
               # Make sure target directories exist and are writable
               chmod -R +w src niri-config 2>/dev/null || true
-              mkdir -p src/render_helpers/shaders niri-config/src src/layer
+              mkdir -p src/render_helpers/shaders niri-config/src src/layer src/overview
 
               # Apply Lniri Liquid Glass overlay files onto upstream Niri
               cp -f ${./src/render_helpers/liquid_glass.rs} src/render_helpers/liquid_glass.rs
@@ -57,7 +57,10 @@
               cp -f ${./src/render_helpers/shaders/clipped_surface.frag} src/render_helpers/shaders/clipped_surface.frag
               cp -f ${./src/render_helpers/shaders/mod.rs} src/render_helpers/shaders/mod.rs
               cp -f ${./niri-config/src/appearance.rs} niri-config/src/appearance.rs
+              cp -f ${./niri-config/src/misc.rs} niri-config/src/misc.rs
               cp -f ${./src/layer/mapped.rs} src/layer/mapped.rs
+              cp -f ${./src/overview/mod.rs} src/overview/mod.rs
+              cp -f ${./src/overview/grid.rs} src/overview/grid.rs
             '';
 
           postInstall =

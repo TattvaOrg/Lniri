@@ -1240,6 +1240,125 @@ impl MergeWith<LiquidGlassPart> for LiquidGlass {
     }
 }
 
+#[derive(knuffel::DecodeScalar, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum OverviewStyle {
+    #[default]
+    Default,
+    Mess,
+}
+
+#[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
+pub struct OverviewGlassRule {
+    #[knuffel(child, unwrap(argument))]
+    pub mode: Option<LiquidGlassMode>,
+    #[knuffel(child, unwrap(argument))]
+    pub refraction_strength: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub power_factor: Option<FloatOrInt<1, 10>>,
+    #[knuffel(child, unwrap(argument))]
+    pub refraction_bevel_intensity: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub refraction_offset_strength: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub edge_thickness: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub fringing: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub glow_weight: Option<FloatOrInt<-100, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub edge_lighting: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub oklab_saturation: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub saturation: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub brightness: Option<FloatOrInt<0, 100>>,
+    #[knuffel(child, unwrap(argument))]
+    pub contrast: Option<FloatOrInt<0, 100>>,
+}
+
+impl MergeWith<OverviewGlassRule> for LiquidGlass {
+    fn merge_with(&mut self, part: &OverviewGlassRule) {
+        merge_clone!((self, part), mode);
+        merge!(
+            (self, part),
+            refraction_strength,
+            power_factor,
+            refraction_bevel_intensity,
+            refraction_offset_strength,
+            edge_thickness,
+            fringing,
+            glow_weight,
+            edge_lighting,
+            oklab_saturation,
+            saturation,
+            brightness,
+            contrast,
+        );
+    }
+}
+
+#[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
+pub struct OverviewRule {
+    #[knuffel(child, unwrap(argument))]
+    pub style: Option<OverviewStyle>,
+    #[knuffel(child, unwrap(argument))]
+    pub grid_gap: Option<FloatOrInt<0, 1000>>,
+    #[knuffel(child, unwrap(argument))]
+    pub animation_duration: Option<FloatOrInt<0, 1000>>,
+    #[knuffel(child, unwrap(argument))]
+    pub show_workspace_labels: Option<bool>,
+    #[knuffel(child)]
+    pub glass: Option<OverviewGlassRule>,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct OverviewConfig {
+    pub style: OverviewStyle,
+    pub grid_gap: f64,
+    pub animation_duration: f64,
+    pub show_workspace_labels: bool,
+    pub glass: LiquidGlass,
+}
+
+impl MergeWith<OverviewRule> for OverviewConfig {
+    fn merge_with(&mut self, part: &OverviewRule) {
+        merge_clone!((self, part), style);
+        if let Some(x) = part.grid_gap {
+            self.grid_gap = x.0;
+        }
+        if let Some(x) = part.animation_duration {
+            self.animation_duration = x.0;
+        }
+        merge_clone_opt!((self, part), show_workspace_labels);
+        if let Some(g) = &part.glass {
+            self.glass.merge_with(g);
+        }
+    }
+}
+
+impl Default for OverviewConfig {
+    fn default() -> Self {
+        let mut glass = LiquidGlass::default();
+        glass.mode = LiquidGlassMode::KwinGlass;
+        glass.refraction_strength = 3.0;
+        glass.edge_thickness = 0.15;
+        glass.glow_weight = 0.15;
+        glass.edge_lighting = 0.5;
+        glass.oklab_saturation = 1.0;
+        glass.saturation = 1.0;
+        glass.brightness = 1.0;
+        glass.contrast = 1.0;
+        Self {
+            style: OverviewStyle::Default,
+            grid_gap: 16.0,
+            animation_duration: 200.0,
+            show_workspace_labels: true,
+            glass,
+        }
+    }
+}
+
 #[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
 pub struct BackgroundEffectRule {
     #[knuffel(child, unwrap(argument))]

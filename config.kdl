@@ -247,3 +247,41 @@ layer-rule {
 //     lens-distortion 0.15
 //     fringing 0.45
 // }
+
+// ============================================================================
+// OVERVIEW CONFIGURATION — Mission Control-style window overview
+// ============================================================================
+// Add this to your niri config.kdl to enable the Mission Control-style overview:
+//
+// overview {
+//     zoom 0.5
+//     backdrop-color "#1a1a1aff"
+//     lniri-overview {
+//         style "mess"
+//         grid-gap 16
+//         animation-duration 200
+//         show-workspace-labels true
+//         glass {
+//             mode "kwin-glass"
+//             refraction-strength 3.0
+//             power-factor 3.0
+//             refraction-bevel-intensity 8.0
+//             refraction-offset-strength 6.0
+//             edge-thickness 0.15
+//             fringing 0.35
+//             glow-weight 0.15
+//             edge-lighting 0.5
+//             oklab-saturation 1.0
+//             saturation 1.0
+//             brightness 1.0
+//             contrast 1.0
+//         }
+//     }
+// }
+//
+// Then bind a key to trigger it:
+// bind "Super+Tab" { Action "lniri-overview"; }
+//
+// Styles:
+//   "default" — Niri's built-in overview (linear workspace strip)
+//   "mess"    — Mission Control-style grid with glass effects
