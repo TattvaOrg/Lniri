@@ -18,12 +18,10 @@ This template contains everything you need to achieve the liquid-glass refractio
    - [Option B: Swaybg](#option-b-swaybg-lightweight)
    - [Option C: SWWW](#option-c-swww-animated)
 5. [Curated Glass Presets](#5-curated-glass-presets)
-   - [Preset 1: KWin Glass Rose Look ✨](#preset-1-kwin-glass-rose-look-)
-   - [Preset 2: Authentic KWin Glass](#preset-2-authentic-kwin-glass-faithful-port-of-kwin-effects-glass)
-   - [Preset 3: Frosted KWin Glass (Subtle Beveled Crystal)](#preset-3-frosted-kwin-glass-subtle-beveled-crystal)
-   - [Preset 4: Cyberpunk Neon Rim](#preset-4-cyberpunk-neon-rim-glowing-refractive-glass)
-   - [Preset 5: Dolphin Frosted Glass](#preset-5-dolphin-frosted-glass)
-   - [Preset 6: Pure Crystal Glass (Zero Tint)](#preset-6-pure-crystal-glass-zero-tint)
+   - [Preset 1: Liquid Prism (README Look)](#preset-1-liquid-prism-readme-look)
+   - [Preset 2: Frosted Smoked Glass (High Contrast)](#preset-2-frosted-smoked-glass-high-contrast)
+   - [Preset 3: Cyberpunk Neon Rim](#preset-3-cyberpunk-neon-rim)
+   - [Preset 4: Subtle Crystal](#preset-4-subtle-crystal)
 6. [Glass Shader Parameters Reference](#6-glass-shader-parameters-reference)
 7. [Step-by-Step Setup Guide](#7-step-by-step-setup-guide)
 8. [Troubleshooting & FAQ](#8-troubleshooting--faq)
@@ -263,20 +261,14 @@ spawn-at-startup "hyprpaper"
 
 For the glass effect to be visible, your terminal must have transparency enabled and internal blur disabled (so Lniri handles the optical shader rendering).
 
-> [!TIP]
-> **For the KWin Glass Rose Look** (pure transparent glass matching the kwin-effects-glass README image), set terminal background opacity to **`0.0`** (fully transparent) and use `blur false` + `xray true` in your window rule.
-
-### Kitty (`~/.config/kitty/kitty.conf`)
-
 ### Kitty (`~/.config/kitty/kitty.conf`)
 
 ```ini
 # Kitty Liquid Glass Settings
 
-# 1. Background Opacity
-#    0.50 = standard glass look (semi-transparent, text readable)
-#    0.0  = KWin Glass Rose Look (fully transparent — glass shader does everything)
-background_opacity 0.0
+
+# 1. Background Opacity (0.45 - 0.60 recommended for liquid glass)
+background_opacity 0.50
 
 # 2. Base Background Color (Darker base improves contrast against bright glass)
 background #050505
@@ -303,11 +295,9 @@ dim_opacity 0.1
 
 ```toml
 [window]
-# Background Opacity
-# 0.0  = KWin Glass Rose Look (fully transparent — glass shader does everything)
-# 0.50 = standard glass look (semi-transparent, text readable)
-opacity = 0.0
-blur = false
+# Background Opacity (0.0 = completely invisible, 1.0 = opaque)
+opacity = 0.50
+blur = true
 dynamic_padding = true
 padding = { x = 12, y = 12 }
 
@@ -321,9 +311,7 @@ foreground = "#D8DEE9"
 ### Ghostty (`~/.config/ghostty/config`)
 
 ```ini
-# KWin Glass Rose Look: background-opacity = 0.0 (fully transparent)
-# Standard glass look: background-opacity = 0.50
-background-opacity = 0.0
+background-opacity = 0.50
 background-blur-radius = 0
 window-padding-x = 12
 window-padding-y = 12
@@ -339,9 +327,7 @@ background = #050505
 pad=12x12
 
 [colors]
-# KWin Glass Rose Look: alpha=0.0 (fully transparent)
-# Standard glass look:  alpha=0.5
-alpha=0.0
+alpha=0.50
 background=050505
 ```
 
@@ -413,53 +399,13 @@ swww img /path/to/wallpaper.png --transition-type wipe --transition-duration 2
 
 ## 5. Curated Glass Presets
 
-> [!IMPORTANT]
-> These presets use the KWin Glass shader (`mode "kwin-glass"`) which is now the default engine in Lniri. The shader is a faithful port of [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass) by 4v3ngR. Tune values to match your wallpaper — open a [discussion](https://github.com/TattvaOrg/Lniri/discussions) if you need help.
+>[!important]
+>You can use a given example, but it either doesn't match with your expectations, so recommended that mess it by yourself for better result or open a [discussion](https://github.com/TattvaOrg/Lniri/discussions) for it.
 
 Swap the `liquid-glass { ... }` block in your `config.kdl` to match your personal aesthetic preference:
 
-### Preset 1: KWin Glass Rose Look ✨ (Matches the kwin-effects-glass README image)
-*Pure transparent glass — no background blur. The window is fully see-through, showing the wallpaper clearly. The glass bevel and rim provide depth. This is the authentic look from the kwin-effects-glass README (the rose/Konsole terminal image).*
-
-> [!IMPORTANT]
-> **Terminal alpha must be `0.0`** (fully transparent) for this look:
-> - Kitty: `background_opacity 0.0`
-> - Alacritty: `opacity = 0.0`
-> - Ghostty: `background-opacity = 0.0`
-> - Foot: `alpha=0.0`
-
-```kdl
-background-effect {
-    blur false          // No blur — pure see-through glass
-    xray true           // Sample raw wallpaper directly
-    liquid-glass {
-        mode "kwin-glass"
-
-        // Refraction & Bevel (kwin-effects-glass faithful values)
-        refraction-strength 4.0
-        power-factor 3.0
-        refraction-bevel-intensity 10.0
-        refraction-offset-strength 8.0
-        edge-thickness 0.18
-        fringing 0.45
-
-        // Rim & Edge
-        glow-weight 0.20
-        edge-lighting 0.6
-
-        // Color (Oklab perceptual pipeline — keep saturation neutral for pure glass)
-        oklab-saturation 1.0
-        saturation 1.0
-        brightness 1.0
-        contrast 1.0
-    }
-}
-```
-
----
-
-### Preset 2: Authentic KWin Glass (Faithful Port of kwin-effects-glass)
-*Snell's Law refraction, caustic bevel normals, corner optical distortion, dual-highlight/shadow rim outlines, and Oklab color space — with mild blur underneath.*
+### Preset 1: Authentic KWin Glass (Faithful Port of kwin-effects-glass)
+*Exact mathematical implementation of Snell's Law refraction, caustic bevel normals, corner optical distortion, dual-highlight/shadow rim outlines, and Oklab color space saturation from `kwin-effects-glass`.*
 
 ```kdl
 background-effect {
@@ -485,7 +431,7 @@ background-effect {
 
 ---
 
-### Preset 3: Frosted KWin Glass (Subtle Beveled Crystal)
+### Preset 2: Frosted KWin Glass (Subtle Beveled Crystal)
 *Minimal reflection, razor-sharp clean crystal bevels, and Oklab saturation with zero glare.*
 
 ```kdl
@@ -511,7 +457,7 @@ background-effect {
 
 ---
 
-### Preset 4: Cyberpunk Neon Rim (Glowing Refractive Glass)
+### Preset 3: Cyberpunk Neon Rim (Glowing Refractive Glass)
 *Vivid edge illumination and dual highlight/shadow rim masks with rich chromatic dispersion.*
 
 ```kdl
@@ -536,10 +482,11 @@ background-effect {
 
 ---
 
-### Preset 5: Dolphin Frosted Glass
-*Background blur with Snell's law optical refraction, smooth chromatic dispersion, and natural beveled specular highlights.*
+### Preset 4: Dolphin Frosted Glass
+*Deep dual-filter background blur with Snell's law optical refraction, smooth chromatic dispersion along curved borders, and natural beveled specular highlights.*
 
 ```kdl
+// Recommended: In background-effect, enable both blur true and xray true:
 // Terminal opacity: 0.50 - 0.70 (e.g. Kitty background_opacity 0.60)
 background-effect {
     blur true
@@ -565,13 +512,39 @@ background-effect {
 
 ---
 
-### Preset 6: Pure Crystal Glass (Zero Tint)
-*100% transparent optical glass — completely clear window showing pure background wallpaper.*
+### Preset 2: Rose Liquid Glass
+*Maximum liquid meniscus depth, cohesive fluid dome, and rich organic Cauchy dispersion as seen in the kwin-effects-glass rose terminal.*
+
+```kdl
+background-effect {
+    blur true
+    xray true
+    liquid-glass {
+        liquidity 1.0
+        refraction-strength 4.5
+        power-factor 3.5
+        refraction-power 1.5
+        glow-weight 0.0
+        edge-lighting 0.5
+        saturation 1.2
+        vibrancy 0.4
+        adaptive-dim 0.0
+        adaptive-boost 0.0
+        physical-refraction 1.0
+        lens-distortion 0.2
+        fringing 0.5
+    }
+}
+```
+
+---
+
+### Preset 3: Pure Crystal Glass (Zero Dark Theme)
+*100% transparent optical glass with zero dark shading or tint. Completely clear window showing pure background wallpaper.*
 
 ```kdl
 // In your terminal config: background_opacity 0.0 (or opacity = 0.0)
 liquid-glass {
-    mode "liquid"
     liquidity 0.5
     refraction-strength 4.0
     power-factor 3.5
