@@ -4603,6 +4603,12 @@ impl<W: LayoutElement> Layout<W> {
     }
 
     fn toggle_overview_with_mode(&mut self, messy: bool) {
+        if self.overview_open && self.messy_overview_active != messy {
+            self.messy_overview_active = messy;
+            self.set_monitors_overview_state();
+            return;
+        }
+
         self.overview_open = !self.overview_open;
         if self.overview_open {
             self.messy_overview_active = messy;
