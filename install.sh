@@ -627,6 +627,14 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   sudo ln -sf /usr/local/bin/lniri /usr/local/bin/Lniri
 fi
 
+# Remove any stale user-local binaries that could shadow /usr/local/bin/lniri
+for stale in "$HOME/.local/bin/lniri" "$HOME/.local/bin/Lniri" "$HOME/.local/bin/lniri-session"; do
+  if [ -e "$stale" ] || [ -L "$stale" ]; then
+    echo -e "==> Removing stale user-local binary: ${YELLOW}$stale${RESET}"
+    rm -f "$stale"
+  fi
+done
+
 # 8. Install session script
 echo -e "==> Installing session script /usr/local/bin/lniri-session..."
 if [ -f "$OVERLAY_SRC_DIR/resources/lniri-session" ]; then
