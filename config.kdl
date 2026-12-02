@@ -1,5 +1,9 @@
 // Lniri Configuration Example with Liquid & KWin Glass effects
-// Copy or symlink to ~/.config/lniri/config.kdl (or ~/.config/niri/config.kdl)
+// Copy or symlink to ~/.config/lniri/config.kdl (layered on top of ~/.config/niri/config.kdl)
+
+binds {
+    Mod+Tab repeat=false { toggle-messy-overview; }
+}
 
 // ============================================================================
 // WINDOW RULES
