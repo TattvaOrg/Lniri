@@ -65,6 +65,32 @@ layer-rule {
     }
 }
 
+// Drizzle Dock (https://github.com/TattvaOrg/drizzle) — `drizzle liquid` theme
+layer-rule {
+    match namespace="drizzle-liquid"
+    geometry-corner-radius 24
+    background-effect {
+        blur false
+        xray true
+        liquid-glass {
+            mode "liquid"
+            liquidity 0.8
+            refraction-strength 4.0
+            power-factor 3.5
+            refraction-power 1.5
+            glow-weight 0.0
+            edge-lighting 0.5
+            saturation 1.1
+            vibrancy 0.35
+            adaptive-dim 0.0
+            adaptive-boost 0.0
+            physical-refraction 0.0
+            lens-distortion 0.2
+            fringing 0.4
+        }
+    }
+}
+
 // ============================================================================
 // ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
 // ============================================================================
