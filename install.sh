@@ -588,6 +588,9 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   mkdir -p "$NIRI_SRC_DIR/src/layer"
   mkdir -p "$NIRI_SRC_DIR/src/layout"
   mkdir -p "$NIRI_SRC_DIR/src/input"
+  mkdir -p "$NIRI_SRC_DIR/src/utils"
+  mkdir -p "$NIRI_SRC_DIR/src/ui"
+  mkdir -p "$NIRI_SRC_DIR/resources"
 
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/liquid_glass.rs" "$NIRI_SRC_DIR/src/render_helpers/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/background_effect.rs" "$NIRI_SRC_DIR/src/render_helpers/"
@@ -596,6 +599,7 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/mod.rs" "$NIRI_SRC_DIR/src/render_helpers/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/clipped_surface.frag" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
   cp -f "$OVERLAY_SRC_DIR/src/render_helpers/shaders/mod.rs" "$NIRI_SRC_DIR/src/render_helpers/shaders/"
+  cp -f "$OVERLAY_SRC_DIR/niri-config/src/lib.rs" "$NIRI_SRC_DIR/niri-config/src/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/appearance.rs" "$NIRI_SRC_DIR/niri-config/src/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/binds.rs" "$NIRI_SRC_DIR/niri-config/src/"
   cp -f "$OVERLAY_SRC_DIR/niri-config/src/misc.rs" "$NIRI_SRC_DIR/niri-config/src/"
@@ -606,8 +610,12 @@ if [ "$BINARY_INSTALLED" = "false" ]; then
   cp -f "$OVERLAY_SRC_DIR/src/layout/messy_overview.rs" "$NIRI_SRC_DIR/src/layout/"
   cp -f "$OVERLAY_SRC_DIR/src/layout/mod.rs" "$NIRI_SRC_DIR/src/layout/"
   cp -f "$OVERLAY_SRC_DIR/src/layout/monitor.rs" "$NIRI_SRC_DIR/src/layout/"
+  cp -f "$OVERLAY_SRC_DIR/src/main.rs" "$NIRI_SRC_DIR/src/"
   cp -f "$OVERLAY_SRC_DIR/src/niri.rs" "$NIRI_SRC_DIR/src/"
   cp -f "$OVERLAY_SRC_DIR/src/input/mod.rs" "$NIRI_SRC_DIR/src/input/"
+  cp -f "$OVERLAY_SRC_DIR/src/utils/watcher.rs" "$NIRI_SRC_DIR/src/utils/"
+  cp -f "$OVERLAY_SRC_DIR/src/ui/config_error_notification.rs" "$NIRI_SRC_DIR/src/ui/"
+  cp -f "$OVERLAY_SRC_DIR/resources/default-lniri-config.kdl" "$NIRI_SRC_DIR/resources/"
 
   # 6. Build Lniri incrementally using persistent target/ cache
   echo -e "==> Compiling Lniri (target cache in ${GREEN}$NIRI_SRC_DIR/target${RESET})..."

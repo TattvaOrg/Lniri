@@ -10,18 +10,17 @@ The default niri overview remains completely untouched when this option is omitt
 
 ### Option 1: Dedicated Keybind (`Mod+Tab` for Messy, `Mod+O` for Default)
 
-Keep `Mod+O` on niri's default overview and bind `toggle-messy-overview;` to `Mod+Tab` in your `binds { ... }` block:
+Keep `Mod+O` on niri's default overview in `~/.config/niri/config.kdl` and bind `toggle-messy-overview;` to `Mod+Tab` in your `~/.config/lniri/config.kdl`:
 
 ```kdl
 binds {
-    Mod+O repeat=false { toggle-overview; }
     Mod+Tab repeat=false { toggle-messy-overview; }
 }
 ```
 
 ### Option 2: Make `toggle-overview` Always Use Messy Mode
 
-Enable it inside the `overview` block in your `~/.config/niri/config.kdl`:
+Enable it inside the `overview` block in your `~/.config/lniri/config.kdl`:
 
 ```kdl
 overview {
