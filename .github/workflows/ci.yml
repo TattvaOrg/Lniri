@@ -1,0 +1,190 @@
+name: CI (Rust Build & Rolling)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'niri-config/**'
+      - 'niri-ipc/**'
+      - 'resources/shaders/**'
+      - 'resources/default-lniri-config.kdl'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'niri-config/**'
+      - 'niri-ipc/**'
+      - 'resources/shaders/**'
+      - 'resources/default-lniri-config.kdl'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Lniri Binary (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            arch: x86_64
+
+    steps:
+      - name: Checkout Lniri Overlay
+        uses: actions/checkout@v7
+
+      - name: Install System Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            clang \
+            pkg-config \
+            libxkbcommon-dev \
+            libinput-dev \
+            libseat-dev \
+            libpango1.0-dev \
+            libcairo2-dev \
+            libpipewire-0.3-dev \
+            libsystemd-dev \
+            libwayland-dev \
+            libgbm-dev \
+            meson \
+            ninja-build \
+            libdisplay-info-dev \
+            libudev-dev
+
+      - name: Build & Install libdisplay-info 0.3.0
+        run: |
+          git clone --depth 1 --branch 0.3.0 https://gitlab.freedesktop.org/emersion/libdisplay-info.git /tmp/libdisplay-info
+          cd /tmp/libdisplay-info
+          meson setup build --prefix=/usr
+          ninja -C build
+          sudo ninja -C build install
+          sudo ldconfig
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Clone Upstream Niri
+        run: |
+          if [ -d "upstream-niri/.git" ]; then
+            cd upstream-niri
+            git fetch --tags
+          elif [ -d "upstream-niri" ]; then
+            mkdir -p /tmp/cached-data
+            mv upstream-niri/* /tmp/cached-data/ 2>/dev/null || true
+            rm -rf upstream-niri
+            git clone https://github.com/niri-wm/niri.git upstream-niri
+            cp -rn /tmp/cached-data/* upstream-niri/ 2>/dev/null || true
+            rm -rf /tmp/cached-data
+            cd upstream-niri
+          else
+            git clone https://github.com/niri-wm/niri.git upstream-niri
+            cd upstream-niri
+          fi
+          LATEST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1)
+          if [ -n "$LATEST_TAG" ]; then
+            echo "Checking out upstream tag: $LATEST_TAG"
+            git checkout "$LATEST_TAG"
+          fi
+
+      - name: Cache Rust Dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream-niri -> target
+
+      - name: Apply Lniri Liquid Glass & KWin Glass Overlay
+        run: |
+          OVERLAY_DIR="$GITHUB_WORKSPACE"
+          TARGET_DIR="$GITHUB_WORKSPACE/upstream-niri"
+
+          cp -f "$OVERLAY_DIR/src/render_helpers/liquid_glass.rs" "$TARGET_DIR/src/render_helpers/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/background_effect.rs" "$TARGET_DIR/src/render_helpers/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/framebuffer_effect.rs" "$TARGET_DIR/src/render_helpers/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/xray.rs" "$TARGET_DIR/src/render_helpers/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/mod.rs" "$TARGET_DIR/src/render_helpers/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/shaders/clipped_surface.frag" "$TARGET_DIR/src/render_helpers/shaders/"
+          cp -f "$OVERLAY_DIR/src/render_helpers/shaders/mod.rs" "$TARGET_DIR/src/render_helpers/shaders/"
+          cp -f "$OVERLAY_DIR/niri-config/src/lib.rs" "$TARGET_DIR/niri-config/src/"
+          cp -f "$OVERLAY_DIR/niri-config/src/appearance.rs" "$TARGET_DIR/niri-config/src/"
+          cp -f "$OVERLAY_DIR/niri-config/src/binds.rs" "$TARGET_DIR/niri-config/src/"
+          cp -f "$OVERLAY_DIR/niri-config/src/misc.rs" "$TARGET_DIR/niri-config/src/"
+          mkdir -p "$TARGET_DIR/niri-ipc/src"
+          cp -f "$OVERLAY_DIR/niri-ipc/src/lib.rs" "$TARGET_DIR/niri-ipc/src/"
+          if [ -f "$OVERLAY_DIR/src/layer/mapped.rs" ]; then
+            cp -f "$OVERLAY_DIR/src/layer/mapped.rs" "$TARGET_DIR/src/layer/"
+          fi
+          mkdir -p "$TARGET_DIR/src/layout" "$TARGET_DIR/src/input" "$TARGET_DIR/src/utils" "$TARGET_DIR/src/ui" "$TARGET_DIR/resources"
+          cp -f "$OVERLAY_DIR/src/layout/messy_overview.rs" "$TARGET_DIR/src/layout/"
+          cp -f "$OVERLAY_DIR/src/layout/mod.rs" "$TARGET_DIR/src/layout/"
+          cp -f "$OVERLAY_DIR/src/layout/monitor.rs" "$TARGET_DIR/src/layout/"
+          cp -f "$OVERLAY_DIR/src/main.rs" "$TARGET_DIR/src/"
+          cp -f "$OVERLAY_DIR/src/niri.rs" "$TARGET_DIR/src/"
+          cp -f "$OVERLAY_DIR/src/input/mod.rs" "$TARGET_DIR/src/input/"
+          cp -f "$OVERLAY_DIR/src/utils/watcher.rs" "$TARGET_DIR/src/utils/"
+          cp -f "$OVERLAY_DIR/src/ui/config_error_notification.rs" "$TARGET_DIR/src/ui/"
+          cp -f "$OVERLAY_DIR/resources/default-lniri-config.kdl" "$TARGET_DIR/resources/"
+
+      - name: Build Release Binary
+        run: |
+          sudo apt-get install -y patchelf
+          cd upstream-niri
+          cargo build --release --bin niri
+          strip target/release/niri
+          patchelf --set-rpath '$ORIGIN:$ORIGIN/../lib:$ORIGIN/lib:/usr/local/lib:/usr/lib64:/usr/lib:/usr/lib/x86_64-linux-gnu' target/release/niri
+
+      - name: Prepare Binary Package Assets
+        run: |
+          mkdir -p dist
+          cp upstream-niri/target/release/niri dist/lniri
+          chmod +x dist/lniri
+          cp dist/lniri dist/lniri-${{ matrix.arch }}
+
+          # Create distribution tarball with resources and systemd files
+          PKG_NAME="lniri-${{ matrix.arch }}"
+          mkdir -p "dist/bundle/$PKG_NAME"
+          cp dist/lniri "dist/bundle/$PKG_NAME/"
+          cp -r resources "dist/bundle/$PKG_NAME/"
+          cp README.md LICENSE shaders.md template.md "dist/bundle/$PKG_NAME/"
+          tar -czf "dist/$PKG_NAME.tar.gz" -C dist/bundle "$PKG_NAME"
+          rm -rf dist/bundle
+
+          cd dist
+          sha256sum "$PKG_NAME.tar.gz" > "$PKG_NAME.tar.gz.sha256"
+          sha256sum "lniri-${{ matrix.arch }}" > "lniri-${{ matrix.arch }}.sha256"
+
+      - name: Upload Artifact (PR & Branches)
+        uses: actions/upload-artifact@v7
+        with:
+          name: lniri-${{ matrix.arch }}
+          path: |
+            dist/lniri
+            dist/lniri-${{ matrix.arch }}
+            dist/*.tar.gz
+            dist/*.sha256
+
+      - name: Upload to GitHub Release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event_name == 'release' && github.event.release.tag_name || 'rolling') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event_name == 'release' && github.event.release.name || 'Lniri Rolling (main)') }}
+          prerelease: ${{ github.ref == 'refs/heads/main' }}
+          files: |
+            dist/lniri
+            dist/lniri-${{ matrix.arch }}
+            dist/lniri-${{ matrix.arch }}.tar.gz
+            dist/*.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
