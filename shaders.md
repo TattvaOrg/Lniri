@@ -2,8 +2,6 @@
 
 This guide covers everything you need to configure, customize, and master the optical shader engines in **Lniri**: the **KWin Glass Engine** (`mode "kwin-glass"`) and the **Liquid Glass Engine** (`mode "liquid"`).
 
----
-
 ## Table of Contents
 
 1. [Overview & Optical Engines](#overview--optical-engines)
@@ -14,8 +12,6 @@ This guide covers everything you need to configure, customize, and master the op
 6. [Complete Parameter Reference](#complete-parameter-reference)
 7. [Standalone GLSL Shader Usage](#standalone-glsl-shader-usage)
 8. [Tips & Troubleshooting](#tips--troubleshooting)
-
----
 
 ## Overview & Optical Engines
 
@@ -41,8 +37,6 @@ Lniri provides two distinct real-time physical optical engines:
 
 - **`mode "kwin-glass"`** (Authentic KWin Glass): A faithful port of [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass). Simulates exact dielectric refraction using Snell's Law (`refract()`), computes caustic bevel surface normals using rounded-rectangle Signed Distance Function (SDF) gradients, applies corner optical displacement, replaces artificial borders with natural dual-highlight/shadow rim profiles, and preserves color vibrancy in perceptually uniform Oklab color space.
 - **`mode "liquid"`** (Fluid Liquid Glass): A fluid water-drop optical engine with organic surface-tension curvature, central magnification, and barrel lens distortion.
-
----
 
 ## Quick Setup Guide
 
@@ -91,8 +85,6 @@ window-rule {
 > [!NOTE]
 > Changes to `config.kdl` are **hot-reloaded instantly**. You will see the shader changes in real-time as soon as the file is saved.
 
----
-
 ## Window Rules (Applications & Terminals)
 
 For semi-transparent terminal emulators (Ghostty, Alacritty, Kitty, Foot) or code editors, configure the window rule to eliminate window borders and let the glass rim serve as the natural boundary:
@@ -122,8 +114,6 @@ window-rule {
     }
 }
 ```
-
----
 
 ## Layer Surface Rules (Bars, Docks, Launchers)
 
@@ -158,8 +148,6 @@ layer-rule {
     }
 }
 ```
-
----
 
 ## Curated Presets
 
@@ -246,8 +234,6 @@ liquid-glass {
 }
 ```
 
----
-
 ## Complete Parameter Reference
 
 | Parameter | Engine | Default | Typical Range | Description |
@@ -268,8 +254,6 @@ liquid-glass {
 | **`liquidity`** | Liquid | `0.8` | `0.0` – `2.0` | Controls fluid droplet surface-tension curvature. |
 | **`refraction-power`** | Liquid | `1.5` | `0.5` – `2.5` | Falloff exponent on displacement vectors. |
 | **`lens-distortion`** | Liquid | `0.15` | `0.0` – `0.5` | Subtle center-outward barrel lens distortion. |
-
----
 
 ## Standalone GLSL Shader Usage
 
@@ -301,8 +285,6 @@ uniform float     lg_saturation;
 uniform float     lg_brightness;
 uniform float     lg_contrast;
 ```
-
----
 
 ## Tips & Troubleshooting
 

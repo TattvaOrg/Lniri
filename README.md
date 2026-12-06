@@ -27,8 +27,6 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TattvaOrg/Lniri/main/ins
 - **Diagnostic Mode (`--check`)**: Run `./install.sh --check` anytime to verify all compositor and display dependencies without installing.
 - **Hands-Free**: Prompts for `sudo` once at the beginning and keeps the session active in the background until installation finishes.
 
----
-
 ```mermaid
 flowchart TD
 
@@ -138,7 +136,6 @@ class node_appearance_config,node_example_config,node_nix_flake,node_nixos_modul
    Lniri
    ```
    
----
 
 ## Configuration & Terminal Setup
 
@@ -189,8 +186,6 @@ window-rule {
 }
 ```
 
----
-
 ## [Ideas](https://github.com/TattvaOrg/Lniri/tree/main/ideas)
 <table>
   <tr>
@@ -202,8 +197,6 @@ window-rule {
     </td>
   </tr>
 </table>
-
----
 
 ## Parameters Breakdown
 
@@ -231,8 +224,6 @@ window-rule {
 > [!TIP]
 > Standalone GLSL shader available at [`resources/shaders/kwin-glass.frag`](file:///home/cachy/github-p/github-based/glass/Lniri/resources/shaders/kwin-glass.frag).
 
----
-
 ## Manual Installation (from Git)
 
 ```bash
@@ -241,8 +232,6 @@ cd Lniri
 ./install.sh
 ```
 
----
-
 ## Uninstallation
 
 To cleanly remove Lniri and its Wayland session files while leaving standard Niri intact:
@@ -250,8 +239,6 @@ To cleanly remove Lniri and its Wayland session files while leaving standard Nir
 ```bash
 ./uninstall.sh
 ```
-
----
 
 ## Credits & License
 

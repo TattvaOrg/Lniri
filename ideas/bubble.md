@@ -10,8 +10,6 @@
 
 - A comprehensive guide for configuring the Bubble Qt6/QML file manager with authentic KWin Glass refraction, frosted background blur, and a floating translucent card layout matching Dolphin under the Lniri compositor.
 
----
-
 ## Table of Contents
 
 1. [Architectural Overview](#1-architectural-overview)
@@ -22,8 +20,6 @@
 6. [Shader Parameters Breakdown](#6-shader-parameters-breakdown)
 7. [Step-by-Step Installation & Verification](#7-step-by-step-installation--verification)
 8. [Troubleshooting](#8-troubleshooting)
-
----
 
 ## 1. Architectural Overview
 
@@ -64,8 +60,6 @@ io.github.soyeb_jim285.Bubble
 ```
 Matching `io.github.soyeb_jim285.Bubble`, `bubble`, and `Bubble` in Lniri ensures that floating geometry and shader effects bind reliably regardless of how the application is launched.
 
----
-
 ## 2. Prerequisites & Package Requirements
 
 Ensure Bubble and the required Qt6 Wayland dependencies are installed on your system:
@@ -79,8 +73,6 @@ chmod +x ~/.local/bin/bubble
 # Ensure Qt6 Wayland and QML modules are available
 sudo pacman -S qt6-wayland qt6-declarative qt6-svg
 ```
-
----
 
 ## 3. Lniri Compositor Configuration
 
@@ -130,8 +122,6 @@ window-rule {
 }
 ```
 
----
-
 ## 4. Bubble Custom Theme Configuration
 
 Bubble loads theme definitions from `~/.config/bubble/themes/<theme-name>.toml`. 
@@ -160,8 +150,6 @@ error   = "#e74c3c"
 - `crust = "#1a1a1a"`: Deep background accents and borders.
 - `accent = "#3daee9"`: KDE Breeze / Darkly cyan-blue highlight for active tabs, selected items, and toggle states.
 - `text = "#fcfcfc"`: High-contrast crisp white typography.
-
----
 
 ## 5. Bubble Application Configuration
 
@@ -234,8 +222,6 @@ show_controls = false
 - `radius_large = 14` and `radius_medium = 14`: Aligns internal QML element corners with Lniri's `geometry-corner-radius 14`.
 - `show_controls = false`: Hides redundant titlebar window buttons for an uncluttered modern header bar.
 
----
-
 ## 6. Shader Parameters Breakdown
 
 The KWin Glass shader parameters used for Bubble match Dolphin:
@@ -259,8 +245,6 @@ The KWin Glass shader parameters used for Bubble match Dolphin:
 | `adaptive-boost` | `0.20` | Automatically lifts luminance over dark wallpapers for a lighter frosted appearance. |
 | `physical-refraction` | `1.0` | Enables physically accurate ray-bending physics. |
 | `lens-distortion` | `0.20` | Gentle barrel lens bulge across the central viewport. |
-
----
 
 ## 7. Step-by-Step Installation & Verification
 
@@ -307,8 +291,6 @@ lniri msg action load-config-file
 bubble &
 ```
 Bubble will spawn as a centered floating window (72% x 78%), featuring 14px rounded corners, authentic KWin Glass refraction around the edges, and a dark frosted translucent card surface matching Dolphin.
-
----
 
 ## 8. Troubleshooting
 
