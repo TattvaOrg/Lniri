@@ -4650,7 +4650,7 @@ impl<W: LayoutElement> Layout<W> {
             return false;
         }
 
-        self.toggle_overview();
+        self.toggle_overview_with_mode(self.messy_overview_active);
         true
     }
 
@@ -4659,7 +4659,7 @@ impl<W: LayoutElement> Layout<W> {
         if let Some(mon) = self.active_monitor() {
             mon.activate_workspace_with_anim_config(ws_idx, Some(config));
         }
-        self.toggle_overview();
+        self.toggle_overview_with_mode(self.messy_overview_active);
     }
 
     pub fn start_open_animation_for_window(&mut self, window: &W::Id) {
