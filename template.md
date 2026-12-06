@@ -1,14 +1,17 @@
 # Lniri Configuration Template (`~/.config/lniri/config.kdl`)
 
-Lniri layers `~/.config/lniri/config.kdl` on top of your base `~/.config/niri/config.kdl`, so your standard Niri config stays clean and `niri validate` continues to work. Use `lniri validate` to validate the combined configuration.
+Lniri layers `~/.config/lniri/config.kdl` on top of your base `~/.config/niri/config.kdl`, so your standard Niri config stays clean and `niri validate` continues to work. Validate the combined configuration anytime with `lniri validate`.
 
 ## 1. Complete `config.kdl`
 
 ```kdl
-// Lniri Configuration (Liquid & KWin Glass + Messy Window Overview)
+// Lniri Configuration (Liquid Glass & Messy Window Overview)
 // Save to ~/.config/lniri/config.kdl (layered on top of ~/.config/niri/config.kdl)
 
-// Keybinds
+// Wallpaper (required for xray refraction and messy overview backdrop)
+spawn-at-startup "swaybg" "-i" "/home/USERNAME/Pictures/Wallpapers/wallpaper.png" "-m" "fill"
+
+// Messy Window Overview Keybinds
 binds {
     // Spread all open windows across all workspaces on the monitor
     Mod+Tab repeat=false { toggle-messy-overview; }
@@ -20,36 +23,29 @@ binds {
     Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
-// Overview Style (Optional)
-// Uncomment to make Mod+O (standard overview trigger) also use messy mode:
+// Optional: make Mod+O (standard overview trigger) also use messy mode
 // overview {
 //     window-overview "messy"
 // }
 
-// Window Rules
-// Window Rule with KWin Glass Effect (Default: Authentic KWin Glass)
+// Window Rule (Liquid & KWin Glass)
 window-rule {
     match app-id=".*"
+    geometry-corner-radius 12
+    clip-to-geometry true
     background-effect {
         blur true
         xray true
         liquid-glass {
-            // Engine mode: "kwin-glass" (authentic kwin-effects-glass) or "liquid" (water-drop fluid)
-            mode "kwin-glass"
-
-            // Refraction & Bevel Optics
+            mode "kwin-glass"                // "kwin-glass" or "liquid"
             refraction-strength 4.0          // Optical refraction strength (IOR = 1.0 + strength)
-            power-factor 3.0                 // Curvature steepness (RefractionNormalPow)
+            power-factor 3.0                 // Curvature steepness
             refraction-bevel-intensity 10.0  // Caustic bevel depth & lens magnitude
             refraction-offset-strength 8.0   // Corner optical shift factor
-            edge-thickness 0.18              // Meniscus / bevel border width
-            fringing 0.45                    // Cauchy chromatic dispersion (RGB fringing)
-
-            // Outline & Lighting
-            glow-weight 0.20                 // Dual-highlight / shadow rim profile intensity
-            edge-lighting 0.6                // Natural wallpaper edge illumination
-
-            // Perceptual Color Pipeline
+            edge-thickness 0.18              // Bevel border width
+            fringing 0.45                    // Chromatic dispersion (RGB fringing)
+            glow-weight 0.20                 // Rim highlight intensity
+            edge-lighting 0.6                // Wallpaper edge illumination
             oklab-saturation 1.0             // 1.0 = enable Oklab color-space saturation
             saturation 1.15                  // Perceptual color saturation
             brightness 1.0                   // Brightness adjustment
@@ -58,7 +54,7 @@ window-rule {
     }
 }
 
-// Layer Shell Rules (Bars, Docks, Launchers)
+// Layer Shell Rule (Bars & Launchers, e.g. mistbar, waybar)
 layer-rule {
     match namespace="^mistbar.*"
     match namespace="^waybar.*"
@@ -83,7 +79,7 @@ layer-rule {
     }
 }
 
-// Drizzle Dock (https://github.com/TattvaOrg/drizzle) — `drizzle liquid` theme
+// Layer Shell Rule (Drizzle Dock: https://github.com/TattvaOrg/drizzle)
 layer-rule {
     match namespace="drizzle-liquid"
     geometry-corner-radius 24
@@ -110,9 +106,8 @@ layer-rule {
 }
 ```
 
-## 2. Detailed Reference
+## 2. Messy Window Overview Reference
 
-### Messy Window Overview Binds
 | Keybind | Action | Behavior |
 | :--- | :--- | :--- |
 | `Mod+Tab` | `toggle-messy-overview` | Spreads all open windows across all workspaces on each monitor |
@@ -122,69 +117,23 @@ layer-rule {
 - Clicking any window in messy view switches to its workspace (if needed), focuses it, and smoothly closes back to the desktop.
 - Clicking empty space or pressing `Escape` dismisses messy view directly.
 
-### Background Effect Options
-- `blur true|false`: Enables Kawase background blur behind the surface.
-- `xray true|false`: Samples the desktop wallpaper directly (`true`) instead of composited windows underneath (`false`).
-- `liquid-glass`:
-  - `mode "kwin-glass"` | `"liquid"`: Chooses between crisp bevel refraction (`kwin-glass`) or fluid water-drop refraction (`liquid`).
-  - `refraction-strength`, `power-factor`, `refraction-bevel-intensity`, `refraction-offset-strength`, `edge-thickness`: Control lens curvature, bevel depth, and corner refraction.
-  - `fringing`: Chromatic dispersion along glass edges.
-  - `glow-weight`, `edge-lighting`: Rim highlight and ambient edge lighting intensity.
-  - `oklab-saturation`, `saturation`, `brightness`, `contrast`: Perceptual color grading applied to the refracted background.
+## 3. Terminal Example (Kitty: `~/.config/kitty/kitty.conf`)
 
-## 3. Alternative Curated Presets
+For the glass shader to show through, your terminal needs transparency enabled and its own internal blur disabled so Lniri renders the refraction:
 
-Copy any of these `liquid-glass { ... }` blocks into your `window-rule` above:
-
-### Preset A: Fluid Water-Drop (`liquid`)
-```kdl
-liquid-glass {
-    mode "liquid"
-    liquidity 0.8
-    refraction-strength 4.0
-    power-factor 3.5
-    refraction-power 1.5
-    glow-weight 0.0
-    edge-lighting 0.0
-    saturation 1.15
-    vibrancy 0.35
-    physical-refraction 1.0
-    lens-distortion 0.15
-    fringing 0.45
-}
+```ini
+background_opacity 0.50
+background #050505
+dynamic_background_opacity yes
+background_blur 0
+window_padding_width 12
+dim_opacity 0.1
 ```
 
-### Preset B: Frosted KWin Glass
-```kdl
-liquid-glass {
-    mode "kwin-glass"
-    refraction-strength 2.5
-    power-factor 2.5
-    refraction-bevel-intensity 8.0
-    refraction-offset-strength 6.0
-    edge-thickness 0.15
-    fringing 0.25
-    glow-weight 0.0
-    edge-lighting 0.0
-    oklab-saturation 1.0
-    saturation 1.05
-    brightness 1.02
-}
-```
+## 4. Wallpaper Example (`swaybg`)
 
-### Preset C: Neon Rim
+`xray true` and the messy overview backdrop sample your wallpaper layer. Add this to `~/.config/lniri/config.kdl` (update the path to your wallpaper):
+
 ```kdl
-liquid-glass {
-    mode "kwin-glass"
-    refraction-strength 5.0
-    power-factor 3.5
-    refraction-bevel-intensity 14.0
-    refraction-offset-strength 10.0
-    edge-thickness 0.22
-    fringing 0.65
-    glow-weight 0.60
-    edge-lighting 1.2
-    oklab-saturation 1.0
-    saturation 1.25
-}
+spawn-at-startup "swaybg" "-i" "/home/USERNAME/Pictures/Wallpapers/wallpaper.png" "-m" "fill"
 ```
