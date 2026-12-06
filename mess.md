@@ -4,8 +4,6 @@ Lniri includes an optional **macOS Mission Control / Exposé-style** window over
 
 The default niri overview remains completely untouched when this option is omitted or set to `"default"`.
 
----
-
 ## Configuration
 
 ### Option 1: Dedicated Keybind (`Mod+Tab` for Messy, `Mod+O` for Default)
@@ -33,8 +31,6 @@ overview {
 | `"default"` *(default)* | Standard niri scrollable workspace overview |
 | `"messy"` | Organic Exposé-style spread of all windows across all workspaces on each monitor |
 
----
-
 ## Behavior & Visuals
 
 - **All Workspaces Combined (Per-Monitor)**: Every window across all workspaces on a monitor is gathered into a single screen-wide overview on that monitor.
@@ -44,16 +40,12 @@ overview {
 - **Clean Wallpaper Backdrop**: Renders your raw `Layer::Background` wallpaper behind the spread windows with no dim/blur backdrop, workspace shadows, dock, or top bar.
 - **Smooth Animations**: Uses niri's `overview-open-close` animation to smoothly interpolate each window between its normal position/scale and its messy overview slot.
 
----
-
 ## Controls
 
 - **Open / Close**: `toggle-overview` keybind (default `Mod+O`), touchpad gesture, or `niri msg action toggle-overview`.
 - **Hover**: Moving the pointer over a window highlights it with a crisp frame and subtle zoom pop.
 - **Focus Window**: Left-clicking a window switches to its workspace (if on another workspace), focuses the window, and closes the overview.
 - **Dismiss**: Clicking empty wallpaper space or pressing `Escape` closes the overview.
-
----
 
 ## Implementation Overview
 

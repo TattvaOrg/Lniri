@@ -2253,6 +2253,32 @@ impl State {
                 self.niri.layout.toggle_messy_overview();
                 self.niri.queue_redraw_all();
             }
+            Action::ToggleMessyAppOverview => {
+                use crate::utils::with_toplevel_role;
+
+                let mut matching_ids = Vec::new();
+                if let Some(focused) = self.niri.layout.focus() {
+                    let target_app_id =
+                        with_toplevel_role(focused.toplevel(), |role| role.app_id.clone());
+                    if let Some(target_app_id) = target_app_id {
+                        self.niri.layout.with_windows(|mapped, _, _, _| {
+                            let app_id =
+                                with_toplevel_role(mapped.toplevel(), |role| role.app_id.clone());
+                            if app_id.as_deref() == Some(target_app_id.as_str()) {
+                                matching_ids.push(mapped.window.clone());
+                            }
+                        });
+                    } else {
+                        matching_ids.push(focused.window.clone());
+                    }
+                }
+                self.niri.layout.toggle_messy_app_overview(matching_ids);
+                self.niri.queue_redraw_all();
+            }
+            Action::ToggleMessyWorkspaceOverview => {
+                self.niri.layout.toggle_messy_workspace_overview();
+                self.niri.queue_redraw_all();
+            }
             Action::OpenOverview => {
                 if self.niri.layout.open_overview() {
                     self.niri.queue_redraw_all();

@@ -3,11 +3,11 @@
 
 binds {
     Mod+Tab repeat=false { toggle-messy-overview; }
+    Mod+grave repeat=false { toggle-messy-app-overview; }
+    Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
-// ============================================================================
-// WINDOW RULES
-// ============================================================================
+// Window Rules
 
 // Window Rule with KWin Glass Effect (Default: Authentic KWin Glass)
 window-rule {
@@ -91,9 +91,7 @@ layer-rule {
     }
 }
 
-// ============================================================================
-// ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
-// ============================================================================
+// Alternative Curated Presets (Copy any block into your window-rule above)
 
 // Preset A: Original Fluid Water-Drop (Liquid Glass Engine)
 // liquid-glass {
@@ -142,7 +140,7 @@ layer-rule {
 //     saturation 1.25
 // }
 
-// Overview Style: macOS Mission Control / Expose-style messy window spread
+// Overview Style: messy window spread across the monitor
 // (defaults to "default" when omitted, leaving standard niri overview unchanged)
 // overview {
 //     window-overview "messy"

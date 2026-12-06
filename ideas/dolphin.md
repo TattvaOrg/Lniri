@@ -6,8 +6,6 @@
 </div>
 - A comprehensive guide for configuring the KDE Dolphin file manager with authentic KWin Glass refraction, frosted background blur, and a floating translucent card layout under the Lniri compositor.
 
----
-
 ## Table of Contents
 
 1. [Architectural Overview](#1-architectural-overview)
@@ -20,8 +18,6 @@
 8. [Shader Parameters Breakdown](#8-shader-parameters-breakdown)
 9. [Step-by-Step Installation & Verification](#9-step-by-step-installation--verification)
 10. [Troubleshooting](#10-troubleshooting)
-
----
 
 ## 1. Architectural Overview
 
@@ -54,8 +50,6 @@ Standard Qt and KDE widgets render an opaque `#222222` or `#ffffff` window buffe
 1. **Darkly Style Plugin**: A modern fork of Lightly for Qt6/KDE that sets `Qt::WA_TranslucentBackground` on Dolphin's main window, punches alpha-transparent holes for the sidebar (`DolphinSidebarOpacity=0`), and renders the file item container at configurable translucency (`DolphinViewOpacity=30`).
 2. **Lniri Compositor Shader**: Samples the desktop layer through `xray true`, evaluates Snell's law dielectric refraction and curvature normals across the window perimeter, and displays real-time glass optics through all translucent regions.
 
----
-
 ## 2. Prerequisites & Package Requirements
 
 Ensure the following packages are installed on your system:
@@ -70,8 +64,6 @@ paru -S darkly-bin
 # or
 yay -S darkly-bin
 ```
-
----
 
 ## 3. Environment Configuration
 
@@ -94,8 +86,6 @@ export QT_QPA_PLATFORM=wayland
 export QT_STYLE_OVERRIDE=Darkly
 export QT_QPA_PLATFORMTHEME=kde
 ```
-
----
 
 ## 4. Lniri Compositor Configuration
 
@@ -144,8 +134,6 @@ window-rule {
 }
 ```
 
----
-
 ## 5. Darkly Application Style Configuration
 
 Create or modify `~/.config/darklyrc`:
@@ -192,8 +180,6 @@ ViewDrawFocusIndicator=false
 - `DolphinViewOpacity=30`: Makes the main file list area 70% transparent while retaining a 30% dark tint for readability.
 - `DisableDolphinUrlNavigatorBackground=true`: Eliminates the grey path bar box, blending the breadcrumb path seamlessly into the glass title area.
 
----
-
 ## 6. KDE Globals Configuration
 
 Ensure `~/.config/kdeglobals` instructs Qt applications to use Darkly:
@@ -205,8 +191,6 @@ widgetStyle=Darkly
 [General]
 ColorScheme=Darkly
 ```
-
----
 
 ## 7. Dolphin UI Configuration
 
@@ -239,8 +223,6 @@ Visible=false
 - `MenuBar=Disabled`: Disables the legacy menu bar in favor of the clean unified header bar.
 - `ShowZoomSlider=false`: Removes the bottom zoom slider for an uninterrupted glass surface.
 
----
-
 ## 8. Shader Parameters Breakdown
 
 | Parameter | Value | Description |
@@ -260,8 +242,6 @@ Visible=false
 | `vibrancy` | `0.45` | Color pop and luminance boost for the refracted substrate. |
 | `adaptive-boost` | `0.20` | Automatically lifts luminance over dark wallpapers for a lighter frosted appearance. |
 | `lens-distortion` | `0.20` | Gentle barrel lens bulge across the central file area. |
-
----
 
 ## 9. Step-by-Step Installation & Verification
 
@@ -293,8 +273,6 @@ lniri msg action load-config-file
 dolphin &
 ```
 Dolphin will open as a floating, centered window featuring rounded refractive glass borders, translucent sidebar, and a frosted, liquid-refracted file view.
-
----
 
 ## 10. Troubleshooting
 

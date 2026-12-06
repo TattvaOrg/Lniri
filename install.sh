@@ -297,13 +297,11 @@ if command -v lniri >/dev/null 2>&1 || [ -f "/usr/local/bin/lniri" ]; then
   IS_UPDATE=true
 fi
 
-echo -e "${CYAN}${BOLD}==========================================================${RESET}"
 if [ "$IS_UPDATE" = "true" ]; then
-  echo -e "${CYAN}${BOLD}          Lniri (Liquid Glass) Updater                    ${RESET}"
+  echo -e "${CYAN}${BOLD}Lniri (Liquid Glass) Updater${RESET}"
 else
-  echo -e "${CYAN}${BOLD}          Lniri (Liquid Glass Niri) Installer             ${RESET}"
+  echo -e "${CYAN}${BOLD}Lniri (Liquid Glass Niri) Installer${RESET}"
 fi
-echo -e "${CYAN}${BOLD}==========================================================${RESET}"
 echo ""
 
 # Run system library checks before proceeding
@@ -686,9 +684,7 @@ if [ -f "$OVERLAY_SRC_DIR/resources/lniri-portals.conf" ] && [ -d "/usr/share/xd
 fi
 
 echo ""
-echo -e "${GREEN}${BOLD}==========================================================${RESET}"
-echo -e "${GREEN}${BOLD}  Lniri (Liquid Glass) successfully installed / updated!  ${RESET}"
-echo -e "${GREEN}${BOLD}==========================================================${RESET}"
+echo -e "${GREEN}${BOLD}Lniri (Liquid Glass) successfully installed / updated!${RESET}"
 echo ""
 echo -e "Both normal ${BOLD}niri${RESET} and ${BOLD}Lniri${RESET} are available side-by-side on your system."
 echo ""
@@ -699,5 +695,5 @@ echo -e "  • ${BOLD}Standalone:${RESET} lniri"
 echo ""
 echo -e "Setup guide & presets:"
 echo -e "  Check ${CYAN}https://github.com/TattvaOrg/Lniri/blob/main/template.md${RESET} for"
-echo -e "  full terminal transparency configs (Alacritty, Kitty, Ghostty) and glass presets."
+echo -e "  the full ~/.config/lniri/config.kdl template and glass presets."
 echo ""

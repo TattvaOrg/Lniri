@@ -1,0 +1,35 @@
+name: CI (Installer & Shell Scripts)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'install.sh'
+      - 'uninstall.sh'
+      - 'resources/lniri-session'
+      - '.github/workflows/shell-ci.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'install.sh'
+      - 'uninstall.sh'
+      - 'resources/lniri-session'
+      - '.github/workflows/shell-ci.yml'
+
+jobs:
+  shellcheck:
+    name: Check Installer & Shell Scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Lniri
+        uses: actions/checkout@v7
+
+      - name: Syntax Check (bash -n)
+        run: |
+          bash -n install.sh uninstall.sh resources/lniri-session
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck -S warning install.sh uninstall.sh resources/lniri-session
