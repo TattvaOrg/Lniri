@@ -1818,34 +1818,6 @@ impl<W: LayoutElement> Monitor<W> {
                         push(elem);
                     },
                 );
-
-                // Crisp luminous highlight frame behind the hovered window.
-                if is_hovered {
-                    let pad = 3.5;
-                    let frame_size = Size::from((
-                        base_size.w * win_scale + pad * 2.0,
-                        base_size.h * win_scale + pad * 2.0,
-                    ));
-                    let frame_pos = Point::from((pos.x - pad, pos.y - pad));
-                    let buf = SolidColorBuffer::new(
-                        frame_size,
-                        [0.62, 0.82, 1.0, 0.88 * progress.min(1.0) as f32],
-                    );
-                    let elem = SolidColorRenderElement::from_buffer(
-                        &buf,
-                        Point::from((0., 0.)),
-                        1.,
-                        Kind::Unspecified,
-                    );
-                    let elem = MonitorInnerRenderElement::SolidColor(elem);
-                    let elem = RescaleRenderElement::from_element(elem, Point::from((0, 0)), 1.0);
-                    let elem = RelocateRenderElement::from_element(
-                        elem,
-                        frame_pos.to_physical_precise_round(scale),
-                        Relocate::Relative,
-                    );
-                    push(elem);
-                }
             }
         }
     }
