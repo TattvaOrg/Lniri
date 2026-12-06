@@ -2,18 +2,13 @@
 
 Lniri layers `~/.config/lniri/config.kdl` on top of your base `~/.config/niri/config.kdl`, so your standard Niri config stays clean and `niri validate` continues to work. Use `lniri validate` to validate the combined configuration.
 
----
-
 ## 1. Complete `config.kdl`
 
 ```kdl
 // Lniri Configuration (Liquid & KWin Glass + Messy Window Overview)
 // Save to ~/.config/lniri/config.kdl (layered on top of ~/.config/niri/config.kdl)
 
-// ============================================================================
-// KEYBINDS
-// ============================================================================
-
+// Keybinds
 binds {
     // Spread all open windows across all workspaces on the monitor
     Mod+Tab repeat=false { toggle-messy-overview; }
@@ -25,19 +20,13 @@ binds {
     Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
-// ============================================================================
-// OVERVIEW STYLE (Optional)
-// ============================================================================
-
+// Overview Style (Optional)
 // Uncomment to make Mod+O (standard overview trigger) also use messy mode:
 // overview {
 //     window-overview "messy"
 // }
 
-// ============================================================================
-// WINDOW RULES
-// ============================================================================
-
+// Window Rules
 // Window Rule with KWin Glass Effect (Default: Authentic KWin Glass)
 window-rule {
     match app-id=".*"
@@ -69,10 +58,7 @@ window-rule {
     }
 }
 
-// ============================================================================
-// LAYER SHELL RULES (Bars, Docks, Launchers)
-// ============================================================================
-
+// Layer Shell Rules (Bars, Docks, Launchers)
 layer-rule {
     match namespace="^mistbar.*"
     match namespace="^waybar.*"
@@ -124,8 +110,6 @@ layer-rule {
 }
 ```
 
----
-
 ## 2. Detailed Reference
 
 ### Messy Window Overview Binds
@@ -147,8 +131,6 @@ layer-rule {
   - `fringing`: Chromatic dispersion along glass edges.
   - `glow-weight`, `edge-lighting`: Rim highlight and ambient edge lighting intensity.
   - `oklab-saturation`, `saturation`, `brightness`, `contrast`: Perceptual color grading applied to the refracted background.
-
----
 
 ## 3. Alternative Curated Presets
 

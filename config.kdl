@@ -7,9 +7,7 @@ binds {
     Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
-// ============================================================================
-// WINDOW RULES
-// ============================================================================
+// Window Rules
 
 // Window Rule with KWin Glass Effect (Default: Authentic KWin Glass)
 window-rule {
@@ -93,9 +91,7 @@ layer-rule {
     }
 }
 
-// ============================================================================
-// ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
-// ============================================================================
+// Alternative Curated Presets (Copy any block into your window-rule above)
 
 // Preset A: Original Fluid Water-Drop (Liquid Glass Engine)
 // liquid-glass {

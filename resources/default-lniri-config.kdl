@@ -5,9 +5,7 @@
 // custom Lniri keybinds) so normal `niri` and `niri validate` remain unaffected.
 // Validate this combined configuration with: `lniri validate`
 
-// ============================================================================
-// KEYBINDS (Lniri-specific overrides/additions)
-// ============================================================================
+// Keybinds (Lniri-specific overrides/additions)
 
 binds {
     // Messy window overview across all workspaces on Mod+Tab
@@ -19,18 +17,14 @@ binds {
     Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
-// ============================================================================
-// OVERVIEW STYLE
-// ============================================================================
+// Overview Style
 
 // Uncomment to make Mod+O (standard overview trigger) also use messy mode:
 // overview {
 //     window-overview "messy"
 // }
 
-// ============================================================================
-// WINDOW RULES (Liquid & KWin Glass)
-// ============================================================================
+// Window Rules (Liquid & KWin Glass)
 
 window-rule {
     match app-id=".*"
@@ -113,9 +107,7 @@ layer-rule {
     }
 }
 
-// ============================================================================
-// ALTERNATIVE CURATED PRESETS (Copy any block into your window-rule above)
-// ============================================================================
+// Alternative Curated Presets (Copy any block into your window-rule above)
 
 // Preset A: Original Fluid Water-Drop (Liquid Glass Engine)
 // liquid-glass {
