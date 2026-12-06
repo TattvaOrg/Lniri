@@ -2265,11 +2265,11 @@ impl State {
                             let app_id =
                                 with_toplevel_role(mapped.toplevel(), |role| role.app_id.clone());
                             if app_id.as_deref() == Some(target_app_id.as_str()) {
-                                matching_ids.push(mapped.id().clone());
+                                matching_ids.push(mapped.window.clone());
                             }
                         });
                     } else {
-                        matching_ids.push(focused.id().clone());
+                        matching_ids.push(focused.window.clone());
                     }
                 }
                 self.niri.layout.toggle_messy_app_overview(matching_ids);
