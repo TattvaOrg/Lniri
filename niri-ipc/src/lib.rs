@@ -910,8 +910,12 @@ pub enum Action {
     },
     /// Toggle (open/close) the Overview.
     ToggleOverview {},
-    /// Toggle (open/close) the Messy (Exposé-style) Overview.
+    /// Toggle (open/close) the Messy Overview.
     ToggleMessyOverview {},
+    /// Toggle (open/close) the Messy Overview for windows of the currently focused application.
+    ToggleMessyAppOverview {},
+    /// Toggle (open/close) the Messy Overview for windows on the active workspace.
+    ToggleMessyWorkspaceOverview {},
     /// Open the Overview.
     OpenOverview {},
     /// Close the Overview.

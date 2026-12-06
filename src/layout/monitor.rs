@@ -86,6 +86,8 @@ pub struct Monitor<W: LayoutElement> {
     overview_progress: Option<OverviewProgress>,
     /// Whether the current (or animating-out) overview uses messy mode.
     pub(super) messy_overview_active: bool,
+    /// Scope filter for the current (or animating-out) messy overview.
+    pub(super) messy_overview_scope: super::MessyOverviewScope<W::Id>,
     /// Window currently hovered in messy overview mode.
     pub(super) messy_hovered_window: Option<W::Id>,
     /// Clock for driving animations.
@@ -351,6 +353,7 @@ impl<W: LayoutElement> Monitor<W> {
             overview_open: false,
             overview_progress: None,
             messy_overview_active: false,
+            messy_overview_scope: super::MessyOverviewScope::All,
             messy_hovered_window: None,
             workspace_switch: None,
             clock,
@@ -1736,8 +1739,20 @@ impl<W: LayoutElement> Monitor<W> {
         let mut inputs = Vec::new();
 
         for (ws_idx, ws) in self.workspaces.iter().enumerate() {
+            if matches!(
+                self.messy_overview_scope,
+                super::MessyOverviewScope::ActiveWorkspace
+            ) && ws_idx != self.active_workspace_idx
+            {
+                continue;
+            }
             let ws_offset = Point::from((0., (ws_idx as f64 - render_idx) * self.view_size.h));
             for (tile, pos_in_ws, _visible) in ws.tiles_with_render_positions() {
+                if let super::MessyOverviewScope::AppWindows(ids) = &self.messy_overview_scope {
+                    if !ids.contains(tile.window().id()) {
+                        continue;
+                    }
+                }
                 let mut hasher = DefaultHasher::new();
                 format!("{:?}", tile.window().id()).hash(&mut hasher);
                 let id = hasher.finish();

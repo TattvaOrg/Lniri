@@ -10,9 +10,13 @@
 // ============================================================================
 
 binds {
-    // macOS Expose-style messy window overview on Mod+Tab
+    // Messy window overview across all workspaces on Mod+Tab
     // (leaves Mod+O as standard Niri workspace overview)
     Mod+Tab repeat=false { toggle-messy-overview; }
+    // Same-app windows messy overview on Mod+`
+    Mod+grave repeat=false { toggle-messy-app-overview; }
+    // Current workspace windows messy overview on Ctrl+`
+    Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
 }
 
 // ============================================================================

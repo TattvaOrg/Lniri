@@ -361,6 +361,8 @@ pub enum Action {
     StopCast(u64),
     ToggleOverview,
     ToggleMessyOverview,
+    ToggleMessyAppOverview,
+    ToggleMessyWorkspaceOverview,
     OpenOverview,
     CloseOverview,
     #[knuffel(skip)]
@@ -697,6 +699,8 @@ impl From<niri_ipc::Action> for Action {
             niri_ipc::Action::StopCast { session_id } => Self::StopCast(session_id),
             niri_ipc::Action::ToggleOverview {} => Self::ToggleOverview,
             niri_ipc::Action::ToggleMessyOverview {} => Self::ToggleMessyOverview,
+            niri_ipc::Action::ToggleMessyAppOverview {} => Self::ToggleMessyAppOverview,
+            niri_ipc::Action::ToggleMessyWorkspaceOverview {} => Self::ToggleMessyWorkspaceOverview,
             niri_ipc::Action::OpenOverview {} => Self::OpenOverview,
             niri_ipc::Action::CloseOverview {} => Self::CloseOverview,
             niri_ipc::Action::ToggleWindowUrgent { id } => Self::ToggleWindowUrgent(id),

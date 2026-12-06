@@ -367,8 +367,23 @@ pub struct Layout<W: LayoutElement> {
     overview_progress: Option<OverviewProgress>,
     /// Whether the current (or animating-out) overview uses messy mode.
     messy_overview_active: bool,
+    /// Scope filter for the current (or animating-out) messy overview.
+    messy_overview_scope: MessyOverviewScope<W::Id>,
     /// Configurable properties of the layout.
     options: Rc<Options>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum MessyOverviewScope<Id> {
+    All,
+    ActiveWorkspace,
+    AppWindows(Vec<Id>),
+}
+
+impl<Id> Default for MessyOverviewScope<Id> {
+    fn default() -> Self {
+        Self::All
+    }
 }
 
 #[derive(Debug)]
@@ -707,6 +722,7 @@ impl<W: LayoutElement> Layout<W> {
             overview_open: false,
             overview_progress: None,
             messy_overview_active: false,
+            messy_overview_scope: MessyOverviewScope::All,
             options: Rc::new(options),
         }
     }
@@ -733,6 +749,7 @@ impl<W: LayoutElement> Layout<W> {
             overview_open: false,
             overview_progress: None,
             messy_overview_active: false,
+            messy_overview_scope: MessyOverviewScope::All,
             options: opts,
         }
     }
@@ -4595,6 +4612,7 @@ impl<W: LayoutElement> Layout<W> {
         for mon in monitors {
             mon.overview_open = self.overview_open;
             mon.messy_overview_active = self.messy_overview_active;
+            mon.messy_overview_scope = self.messy_overview_scope.clone();
             if !self.overview_open {
                 mon.messy_hovered_window = None;
             }
@@ -4602,9 +4620,13 @@ impl<W: LayoutElement> Layout<W> {
         }
     }
 
-    fn toggle_overview_with_mode(&mut self, messy: bool) {
-        if self.overview_open && self.messy_overview_active != messy {
+    fn toggle_overview_with_mode(&mut self, messy: bool, scope: MessyOverviewScope<W::Id>) {
+        if self.overview_open
+            && (self.messy_overview_active != messy
+                || (messy && self.messy_overview_scope != scope))
+        {
             self.messy_overview_active = messy;
+            self.messy_overview_scope = scope;
             self.set_monitors_overview_state();
             return;
         }
@@ -4612,6 +4634,7 @@ impl<W: LayoutElement> Layout<W> {
         self.overview_open = !self.overview_open;
         if self.overview_open {
             self.messy_overview_active = messy;
+            self.messy_overview_scope = scope;
         }
 
         let from = self.overview_progress.take().map_or(0., |p| p.value());
@@ -4629,11 +4652,31 @@ impl<W: LayoutElement> Layout<W> {
     }
 
     pub fn toggle_overview(&mut self) {
-        self.toggle_overview_with_mode(self.is_messy_overview_enabled());
+        self.toggle_overview_with_mode(self.is_messy_overview_enabled(), MessyOverviewScope::All);
     }
 
     pub fn toggle_messy_overview(&mut self) {
-        self.toggle_overview_with_mode(true);
+        self.toggle_overview_with_mode(true, MessyOverviewScope::All);
+    }
+
+    pub fn toggle_messy_workspace_overview(&mut self) {
+        self.toggle_overview_with_mode(true, MessyOverviewScope::ActiveWorkspace);
+    }
+
+    pub fn toggle_messy_app_overview(&mut self, window_ids: Vec<W::Id>) {
+        if self.overview_open
+            && self.messy_overview_active
+            && matches!(self.messy_overview_scope, MessyOverviewScope::AppWindows(_))
+        {
+            self.close_overview();
+            return;
+        }
+
+        if window_ids.is_empty() {
+            return;
+        }
+
+        self.toggle_overview_with_mode(true, MessyOverviewScope::AppWindows(window_ids));
     }
 
     pub fn open_overview(&mut self) -> bool {
@@ -4650,7 +4693,10 @@ impl<W: LayoutElement> Layout<W> {
             return false;
         }
 
-        self.toggle_overview_with_mode(self.messy_overview_active);
+        self.toggle_overview_with_mode(
+            self.messy_overview_active,
+            self.messy_overview_scope.clone(),
+        );
         true
     }
 
@@ -4659,7 +4705,10 @@ impl<W: LayoutElement> Layout<W> {
         if let Some(mon) = self.active_monitor() {
             mon.activate_workspace_with_anim_config(ws_idx, Some(config));
         }
-        self.toggle_overview_with_mode(self.messy_overview_active);
+        self.toggle_overview_with_mode(
+            self.messy_overview_active,
+            self.messy_overview_scope.clone(),
+        );
     }
 
     pub fn start_open_animation_for_window(&mut self, window: &W::Id) {
