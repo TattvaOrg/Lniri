@@ -104,12 +104,13 @@ jobs:
           cp -f "$OVERLAY_DIR/niri-config/src/appearance.rs" "$TARGET_DIR/niri-config/src/"
           cp -f "$OVERLAY_DIR/niri-config/src/binds.rs" "$TARGET_DIR/niri-config/src/"
           cp -f "$OVERLAY_DIR/niri-config/src/misc.rs" "$TARGET_DIR/niri-config/src/"
+          cp -f "$OVERLAY_DIR/niri-config/src/window_rule.rs" "$TARGET_DIR/niri-config/src/"
           mkdir -p "$TARGET_DIR/niri-ipc/src"
           cp -f "$OVERLAY_DIR/niri-ipc/src/lib.rs" "$TARGET_DIR/niri-ipc/src/"
           if [ -f "$OVERLAY_DIR/src/layer/mapped.rs" ]; then
             cp -f "$OVERLAY_DIR/src/layer/mapped.rs" "$TARGET_DIR/src/layer/"
           fi
-          mkdir -p "$TARGET_DIR/src/layout" "$TARGET_DIR/src/input" "$TARGET_DIR/src/utils" "$TARGET_DIR/src/ui" "$TARGET_DIR/resources"
+          mkdir -p "$TARGET_DIR/src/layout" "$TARGET_DIR/src/input" "$TARGET_DIR/src/utils" "$TARGET_DIR/src/ui" "$TARGET_DIR/src/window" "$TARGET_DIR/resources"
           cp -f "$OVERLAY_DIR/src/layout/messy_overview.rs" "$TARGET_DIR/src/layout/"
           cp -f "$OVERLAY_DIR/src/layout/mod.rs" "$TARGET_DIR/src/layout/"
           cp -f "$OVERLAY_DIR/src/layout/monitor.rs" "$TARGET_DIR/src/layout/"
@@ -118,6 +119,7 @@ jobs:
           cp -f "$OVERLAY_DIR/src/input/mod.rs" "$TARGET_DIR/src/input/"
           cp -f "$OVERLAY_DIR/src/utils/watcher.rs" "$TARGET_DIR/src/utils/"
           cp -f "$OVERLAY_DIR/src/ui/config_error_notification.rs" "$TARGET_DIR/src/ui/"
+          cp -f "$OVERLAY_DIR/src/window/mod.rs" "$TARGET_DIR/src/window/"
           cp -f "$OVERLAY_DIR/resources/default-lniri-config.kdl" "$TARGET_DIR/resources/"
 
       - name: Build Release Binary

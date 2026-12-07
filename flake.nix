@@ -46,7 +46,7 @@
             + ''
               # Make sure target directories exist and are writable
               chmod -R +w src niri-config 2>/dev/null || true
-              mkdir -p src/render_helpers/shaders niri-config/src niri-ipc/src src/layer src/layout src/input src/utils src/ui resources
+              mkdir -p src/render_helpers/shaders niri-config/src niri-ipc/src src/layer src/layout src/input src/utils src/ui src/window resources
 
               # Apply Lniri Liquid Glass overlay files onto upstream Niri
               cp -f ${./src/render_helpers/liquid_glass.rs} src/render_helpers/liquid_glass.rs
@@ -60,6 +60,7 @@
               cp -f ${./niri-config/src/appearance.rs} niri-config/src/appearance.rs
               cp -f ${./niri-config/src/binds.rs} niri-config/src/binds.rs
               cp -f ${./niri-config/src/misc.rs} niri-config/src/misc.rs
+              cp -f ${./niri-config/src/window_rule.rs} niri-config/src/window_rule.rs
               cp -f ${./niri-ipc/src/lib.rs} niri-ipc/src/lib.rs
               cp -f ${./src/layer/mapped.rs} src/layer/mapped.rs
               cp -f ${./src/layout/messy_overview.rs} src/layout/messy_overview.rs
@@ -70,6 +71,7 @@
               cp -f ${./src/input/mod.rs} src/input/mod.rs
               cp -f ${./src/utils/watcher.rs} src/utils/watcher.rs
               cp -f ${./src/ui/config_error_notification.rs} src/ui/config_error_notification.rs
+              cp -f ${./src/window/mod.rs} src/window/mod.rs
               cp -f ${./resources/default-lniri-config.kdl} resources/default-lniri-config.kdl
             '';
 
