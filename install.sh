@@ -11,6 +11,7 @@ RESET="\033[0m"
 CHECK_ONLY=false
 AUTO_BUILD_LDI=false
 INSTALL_PREBUILT=true
+SKIP_VIEW_CONFIG=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -23,6 +24,9 @@ for arg in "$@"; do
     --source|--build-from-source)
       INSTALL_PREBUILT=false
       ;;
+    --skip-view-config)
+      SKIP_VIEW_CONFIG=true
+      ;;
     --help|-h)
       echo "Lniri (Liquid Glass Niri) Installer & Updater"
       echo ""
@@ -32,6 +36,7 @@ for arg in "$@"; do
       echo "  --source, --build-from-source       Compile Lniri from source instead of downloading pre-built binary"
       echo "  --check, --doctor                   Check system libraries and dependency compatibility without installing"
       echo "  --build-libdisplay-info, --fix-libs Automatically build and install libdisplay-info 0.3.0 from upstream source"
+      echo "  --skip-view-config                  Do not automatically add overview view keybinds to ~/.config/lniri/config.kdl"
       echo "  --help, -h                          Show this help message"
       echo ""
       echo "Environment variables:"
@@ -681,6 +686,66 @@ fi
 
 if [ -f "$OVERLAY_SRC_DIR/resources/lniri-portals.conf" ] && [ -d "/usr/share/xdg-desktop-portal" ]; then
   sudo install -Dm644 "$OVERLAY_SRC_DIR/resources/lniri-portals.conf" /usr/share/xdg-desktop-portal/lniri-portals.conf 2>/dev/null || true
+fi
+
+# 11. Configure Lniri overview / view keybinds (no shaders or theme overrides)
+apply_view_config_to_file() {
+  local target_file="$1"
+  local create_if_missing="$2"
+
+  if [ ! -f "$target_file" ] && [ "$create_if_missing" != "true" ]; then
+    return 0
+  fi
+
+  if [ -f "$target_file" ] && grep -qE "toggle-messy-overview|>>> Lniri View Configs" "$target_file" 2>/dev/null; then
+    echo -e "  [✔] View configs already present in ${GREEN}$target_file${RESET}"
+    return 0
+  fi
+
+  if [ -f "$target_file" ]; then
+    local backup_file
+    backup_file="${target_file}.bak.$(date +%Y%m%d%H%M%S)"
+    cp "$target_file" "$backup_file"
+    echo -e "  [•] Backed up existing config to ${CYAN}$backup_file${RESET}"
+    printf "\n" >> "$target_file"
+  else
+    cat > "$target_file" <<'HEADER'
+// Lniri Layered Configuration
+// Layered on top of ~/.config/niri/config.kdl (keeps your existing theme untouched).
+
+HEADER
+  fi
+
+  cat >> "$target_file" <<'VIEW_CFG'
+// >>> Lniri View Configs (auto-configured by installer) >>>
+binds {
+    // Messy window overview across all workspaces on Mod+Tab
+    // (leaves Mod+O as standard Niri workspace overview)
+    Mod+Tab repeat=false { toggle-messy-overview; }
+    // Same-app windows messy overview on Mod+`
+    Mod+grave repeat=false { toggle-messy-app-overview; }
+    // Current workspace windows messy overview on Ctrl+`
+    Ctrl+grave repeat=false { toggle-messy-workspace-overview; }
+}
+// <<< Lniri View Configs <<<
+VIEW_CFG
+
+  echo -e "  [✔] Added messy & workspace view configs to ${GREEN}$target_file${RESET}"
+}
+
+if [ "$SKIP_VIEW_CONFIG" = "false" ]; then
+  echo -e "==> Configuring Lniri view keybinds (preserving existing theme & shaders)..."
+  LNIRI_CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/lniri"
+  mkdir -p "$LNIRI_CFG_DIR"
+  apply_view_config_to_file "$LNIRI_CFG_DIR/config.kdl" "true"
+  if [ -f "$LNIRI_CFG_DIR/niri.kdl" ]; then
+    apply_view_config_to_file "$LNIRI_CFG_DIR/niri.kdl" "false"
+  fi
+  if [ -x "/usr/local/bin/lniri" ]; then
+    if /usr/local/bin/lniri validate >/dev/null 2>&1; then
+      echo -e "  [✔] Verified combined configuration with 'lniri validate'"
+    fi
+  fi
 fi
 
 echo ""
