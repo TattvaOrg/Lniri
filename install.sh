@@ -313,6 +313,7 @@ echo ""
 check_system_libraries
 
 # Update channel selection
+LATEST_RELEASE_TAG="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$LNIRI_REPO/releases/latest" 2>/dev/null | sed -n 's|.*/tag/\([^/?#]*\).*|\1|p' || true)"
 TARGET_CHANNEL="${LNIRI_CHANNEL:-}"
 if [ "$IS_UPDATE" = "true" ]; then
   CURRENT_VER="$(lniri --version 2>/dev/null || echo 'installed')"
@@ -321,8 +322,9 @@ if [ "$IS_UPDATE" = "true" ]; then
   echo ""
 
   if [ -z "$TARGET_CHANNEL" ]; then
+    LATEST_RELEASE_LABEL="${LATEST_RELEASE_TAG:-latest}"
     echo -e "Select binary release version:"
-    echo -e "  1) ${BOLD}Latest release${RESET} (stable v0.1.5) [Default]"
+    echo -e "  1) ${BOLD}Latest release${RESET} (stable ${LATEST_RELEASE_LABEL}) [Default]"
     echo -e "  2) ${BOLD}Rolling main${RESET} (continuous cutting-edge binary)"
     echo ""
 
@@ -414,17 +416,22 @@ if [ "$INSTALL_PREBUILT" = "true" ]; then
       "https://github.com/$LNIRI_REPO/releases/download/rolling/lniri-$ARCH"
       "https://github.com/$LNIRI_REPO/releases/download/rolling/lniri"
       "https://github.com/$LNIRI_REPO/releases/download/rolling/lniri-$ARCH.tar.gz"
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri-$ARCH"
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri"
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri-$ARCH.tar.gz"
-    )
-  else
-    CANDIDATE_URLS+=(
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri-$ARCH"
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri"
-      "https://github.com/$LNIRI_REPO/releases/download/0.1.5/lniri-$ARCH.tar.gz"
       "https://github.com/$LNIRI_REPO/releases/latest/download/lniri-$ARCH"
       "https://github.com/$LNIRI_REPO/releases/latest/download/lniri"
+      "https://github.com/$LNIRI_REPO/releases/latest/download/lniri-$ARCH.tar.gz"
+    )
+  else
+    if [ -n "$LATEST_RELEASE_TAG" ]; then
+      CANDIDATE_URLS+=(
+        "https://github.com/$LNIRI_REPO/releases/download/$LATEST_RELEASE_TAG/lniri-$ARCH"
+        "https://github.com/$LNIRI_REPO/releases/download/$LATEST_RELEASE_TAG/lniri"
+        "https://github.com/$LNIRI_REPO/releases/download/$LATEST_RELEASE_TAG/lniri-$ARCH.tar.gz"
+      )
+    fi
+    CANDIDATE_URLS+=(
+      "https://github.com/$LNIRI_REPO/releases/latest/download/lniri-$ARCH"
+      "https://github.com/$LNIRI_REPO/releases/latest/download/lniri"
+      "https://github.com/$LNIRI_REPO/releases/latest/download/lniri-$ARCH.tar.gz"
       "https://github.com/$LNIRI_REPO/releases/download/rolling/lniri-$ARCH"
       "https://github.com/$LNIRI_REPO/releases/download/rolling/lniri"
     )
