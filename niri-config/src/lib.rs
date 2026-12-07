@@ -60,7 +60,7 @@ pub use crate::recent_windows::{MruDirection, MruFilter, MruPreviews, MruScope, 
 pub use crate::utils::FloatOrInt;
 use crate::utils::{Flag, MergeWith as _};
 pub use crate::window_rule::{
-    FloatingPosition, PopupsRule, RelativeTo, ResolvedPopupsRules, WindowRule,
+    FloatingPosition, PopupsRule, RelativeTo, ResolvedPopupsRules, WindowFloatingRule, WindowRule,
 };
 pub use crate::workspace::{Workspace, WorkspaceLayoutPart};
 
@@ -1912,6 +1912,7 @@ mod tests {
                     open_floating: Some(
                         false,
                     ),
+                    window_floating: None,
                     open_focused: Some(
                         true,
                     ),

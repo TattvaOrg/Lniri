@@ -54,6 +54,15 @@ window-rule {
     }
 }
 
+// Optional: open specific apps floating with a custom width and height (same as Mod+V)
+// window-rule {
+//     match app-id="kitty"
+//     window-floating {
+//         width 900
+//         height 600
+//     }
+// }
+
 // Layer Shell Rule (Bars & Launchers, e.g. mistbar, waybar)
 layer-rule {
     match namespace="^mistbar.*"
